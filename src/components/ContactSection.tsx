@@ -44,9 +44,9 @@ export function ContactSection() {
         />
       </picture>
       <div className="shell contact-section__inner">
-        <div className="contact-section__info">
+        <div className="contact-section__info" data-reveal="slide-left">
           <p className="eyebrow">03 / KONTAK</p>
-          <h2>
+          <h2 data-reveal="mask">
             Mari mulai <em>percakapan.</em>
           </h2>
           <p>
@@ -76,7 +76,7 @@ export function ContactSection() {
           </div>
         </div>
 
-        <form className="contact-section__form" onSubmit={handleSubmit}>
+        <form className="contact-section__form" onSubmit={handleSubmit} data-reveal="slide-right">
           <label>
             Nama
             <input name="name" required placeholder="Nama Anda" />

@@ -11,13 +11,10 @@ export function useReveal(): void {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
+          entry.target.classList.toggle('is-visible', entry.isIntersecting);
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -16px 0px' },
     );
 
     for (const node of nodes) {

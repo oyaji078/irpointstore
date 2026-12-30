@@ -107,14 +107,16 @@ export function HomePage() {
         <div className="shell">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">01 / TEMUKAN YANG ANDA BUTUHKAN</p>
-              <h2>
+              <p className="eyebrow" data-reveal="fade">
+                01 / TEMUKAN YANG ANDA BUTUHKAN
+              </p>
+              <h2 data-reveal="mask">
                 Tiga bidang.
                 <br />
                 <em>Satu rumah.</em>
               </h2>
             </div>
-            <p>
+            <p data-reveal="slide-right">
               IRPoint Store menaungi Sikuota dan IRPoint Works. Masing-masing memiliki fokus,
               layanan, dan identitas warna tersendiri.
             </p>
@@ -153,12 +155,16 @@ export function HomePage() {
         </div>
 
         <div className="shell papercut-band__content">
-          <p className="eyebrow">{about.eyebrow}</p>
+          <p className="eyebrow" data-reveal="fade">
+            {about.eyebrow}
+          </p>
           <div className="about-band__grid">
-            <h2>
+            <h2 data-reveal="mask">
               {about.titlePrefix} <em>{about.titleAccent}</em>
             </h2>
-            <p className="about-band__text">{about.text}</p>
+            <p className="about-band__text" data-reveal="slide-right">
+              {about.text}
+            </p>
           </div>
 
           <div className="about-band__pillars">
@@ -166,7 +172,7 @@ export function HomePage() {
               <article
                 key={pillar.title}
                 className="about-band__pillar"
-                data-reveal
+                data-reveal="flip"
                 data-reveal-delay={String(index + 1)}
               >
                 <strong>{pillar.title}</strong>

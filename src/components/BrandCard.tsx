@@ -11,7 +11,7 @@ export function BrandCard({ brand, index }: BrandCardProps) {
     <Link
       to={brand.path}
       className={`brand-card brand-card--${brand.id}`}
-      data-reveal
+      data-reveal="zoom-in"
       data-reveal-delay={String(index + 1)}
     >
       <div className="brand-card__stage">

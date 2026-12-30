@@ -37,9 +37,11 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
         </div>
 
         <div className="shell papercut-band__content brand-hero__grid">
-          <div data-reveal>
+          <div data-reveal="slide-left">
             <p className="eyebrow">{brand.role}</p>
-            <h1 className="brand-hero__title">{brand.title}</h1>
+            <h1 className="brand-hero__title" data-reveal="mask">
+              {brand.title}
+            </h1>
             <p className="brand-hero__lead">{brand.intro}</p>
             <div className="brand-hero__actions">
               <a href="#kontak" className="btn btn--brand">
@@ -51,22 +53,22 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
             </div>
           </div>
 
-          <div data-reveal data-reveal-delay="1">
+          <div data-reveal="zoom-in" data-reveal-delay="1">
             <BrandVisual brand={brand} />
           </div>
         </div>
       </section>
 
-      <section id="layanan" className="brand-services shell" data-reveal>
+      <section id="layanan" className="brand-services shell" data-reveal="fade">
         <p className="eyebrow">LAYANAN / {brand.name.toUpperCase()}</p>
-        <h2>Apa yang bisa kami bantu?</h2>
+        <h2 data-reveal="mask">Apa yang bisa kami bantu?</h2>
 
         <div className="brand-services__grid">
           {brand.services.map((service, index) => (
             <article
               key={service.title}
               className="brand-services__card"
-              data-reveal
+              data-reveal="flip"
               data-reveal-delay={String(index + 1)}
             >
               <span>0{index + 1}</span>
