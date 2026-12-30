@@ -1,0 +1,15 @@
+# IRPoint Store — Ekosistem Digital
+
+> Ekosistem digital Indonesia yang menaungi IRPoint Store, Sikuota, dan IRPoint Works.
+
+## Ringkasan Usaha
+- **Website**: https://irpointstore.com
+- **IRPoint Store** (`/irpoint-store`): Penyedia laptop pilihan, aksesori kerja, dan konsultasi perangkat sesuai kebutuhan kerja & studi.
+- **Sikuota** (`/sikuota`): Bagian dari IRPoint Store untuk layanan kuota internet praktis dengan pembayaran QRIS dan pemesanan melalui chat.
+- **IRPoint Works** (`/irpoint-works`): Studio teknologi bagian dari IRPoint Store untuk pembuatan website, sistem digital, otomasi bisnis, dan integrasi API/bot.
+
+## Navigasi Utama
+- [Beranda](https://irpointstore.com/)
+- [IRPoint Store](https://irpointstore.com/irpoint-store)
+- [Sikuota](https://irpointstore.com/sikuota)
+- [IRPoint Works](https://irpointstore.com/irpoint-works)

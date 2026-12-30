@@ -1,0 +1,188 @@
+import { useContact } from '../context/ContactContext';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { useReveal } from '../hooks/useReveal';
+import { useScrollProgress } from '../hooks/useScrollProgress';
+import { BrandCard } from '../components/BrandCard';
+import { ContactSection } from '../components/ContactSection';
+import { PaperWave } from '../components/PaperWave';
+
+const DIORAMA_LAYERS = [
+  { file: '01_matahari_merah.webp', z: 1, cls: 'papercut-diorama__layer--sun' },
+  { file: '02_awan_langit.webp', z: 3, cls: 'papercut-diorama__layer--clouds' },
+  { file: '02_awan_langit.webp', z: 3, cls: 'papercut-diorama__layer--clouds-b', key: 'clouds-b' },
+  { file: '04_pegunungan_putih_pagoda.webp', z: 5, cls: 'papercut-diorama__layer--mountains' },
+  { file: '05_jembatan_lengkung_putih.webp', z: 6, cls: 'papercut-diorama__layer--bridge' },
+  { file: '06_pohon_daun_merah.webp', z: 7, cls: 'papercut-diorama__layer--trees' },
+  { file: '07_kabut_depan_bawah.webp', z: 8, cls: 'papercut-diorama__layer--mist' },
+] as const;
+
+const BIRDS = [1, 2, 3, 4] as const;
+
+export function HomePage() {
+  const { siteConfig } = useContact();
+  const { hero, about, brands } = siteConfig;
+
+  useDocumentMeta({
+    title: 'IRPoint Store — Ekosistem Digital, Perangkat, Kuota & Studio Teknologi',
+    description: hero.lead,
+    path: '/',
+    themeColor: '#0c342c',
+  });
+  useReveal();
+  useScrollProgress();
+
+  return (
+    <main>
+      <section className="papercut-diorama">
+        <div className="papercut-diorama__stage" aria-hidden="true">
+          {DIORAMA_LAYERS.map((layer) => (
+            <picture
+              key={'key' in layer ? layer.key : layer.file}
+              className={`papercut-diorama__layer ${layer.cls}`}
+              style={{ zIndex: layer.z }}
+            >
+              <source
+                media="(max-width: 768px)"
+                srcSet={`/assets/papercut/mobile/${layer.file}`}
+              />
+              <img
+                src={`/assets/papercut/desktop/${layer.file}`}
+                alt=""
+                decoding="async"
+                fetchPriority={layer.z === 1 ? 'high' : undefined}
+              />
+            </picture>
+          ))}
+
+          {BIRDS.map((num) => (
+            <img
+              key={num}
+              className={`papercut-diorama__bird papercut-diorama__bird--${num}`}
+              src={`/assets/papercut/birds/bird-${num}.webp`}
+              alt=""
+              decoding="async"
+            />
+          ))}
+
+          <img
+            className="papercut-diorama__mascot"
+            src="/assets/maskotir.webp"
+            alt="Maskot IRPoint"
+            width={600}
+            height={900}
+            fetchPriority="high"
+          />
+        </div>
+
+        <div className="papercut-diorama__content">
+          <div className="home-hero-typo">
+            <p className="eyebrow">{hero.eyebrow}</p>
+            <h1>
+              {hero.titlePrefix} <em>{hero.titleAccent}</em>
+            </h1>
+            <p className="home-hero-typo__lead">{hero.lead}</p>
+            <div className="home-hero-typo__actions">
+              <a className="btn btn--primary" href="#usaha">
+                {hero.primaryCta}
+              </a>
+              <a className="btn btn--outline" href="#kontak">
+                {hero.secondaryCta}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <PaperWave fillFront="var(--surface-paper)" />
+
+      <section id="usaha" className="section ecosystem-section" data-reveal>
+        <picture className="ecosystem-section__ornament" aria-hidden="true">
+          <source
+            media="(max-width: 768px)"
+            srcSet="/assets/papercut/mobile/02_awan_langit.webp"
+          />
+          <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" loading="lazy" />
+        </picture>
+
+        <div className="shell">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">01 / TEMUKAN YANG ANDA BUTUHKAN</p>
+              <h2>
+                Tiga bidang.
+                <br />
+                <em>Satu rumah.</em>
+              </h2>
+            </div>
+            <p>
+              IRPoint Store menaungi Sikuota dan IRPoint Works. Masing-masing memiliki fokus,
+              layanan, dan identitas warna tersendiri.
+            </p>
+          </div>
+
+          <div className="ecosystem-grid">
+            {brands.map((brand, index) => (
+              <BrandCard key={brand.id} brand={brand} index={index} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <PaperWave fillMid="rgba(20, 89, 70, 0.35)" fillFront="#0c342c" />
+
+      <section className="about-band papercut-band" data-reveal>
+        <div className="papercut-band__bg" aria-hidden="true">
+          <picture className="papercut-band__mountains">
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/04b_pegunungan_biru_kabut.webp"
+            />
+            <img
+              src="/assets/papercut/desktop/04b_pegunungan_biru_kabut.webp"
+              alt=""
+              loading="lazy"
+            />
+          </picture>
+          <picture className="papercut-band__clouds">
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/02_awan_langit.webp"
+            />
+            <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" loading="lazy" />
+          </picture>
+        </div>
+
+        <div className="shell papercut-band__content">
+          <p className="eyebrow">{about.eyebrow}</p>
+          <div className="about-band__grid">
+            <h2>
+              {about.titlePrefix} <em>{about.titleAccent}</em>
+            </h2>
+            <p className="about-band__text">{about.text}</p>
+          </div>
+
+          <div className="about-band__pillars">
+            {about.pillars.map((pillar, index) => (
+              <article
+                key={pillar.title}
+                className="about-band__pillar"
+                data-reveal
+                data-reveal-delay={String(index + 1)}
+              >
+                <strong>{pillar.title}</strong>
+                <p>{pillar.desc}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <PaperWave
+        fillMid="rgba(225, 221, 212, 0.45)"
+        fillFront="var(--brand-layer, var(--surface-layer))"
+      />
+
+      <ContactSection />
+    </main>
+  );
+}

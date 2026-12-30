@@ -1,0 +1,99 @@
+@use '../abstracts/tokens' as *;
+@use '../abstracts/mixins' as *;
+
+.admin-page {
+  min-height: 70vh;
+  padding-block: #{$header-height + 56px} 72px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 10px 0 24px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 4.2vw, 52px);
+  }
+
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  &__card {
+    @include paper-layer(var(--shadow-paper-sm));
+    padding: 28px;
+    border-radius: $radius-md;
+    display: grid;
+    gap: 16px;
+    max-width: 640px;
+  }
+
+  &__fieldset {
+    border: 1px solid var(--border-paper);
+    border-radius: $radius-sm;
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+
+    legend {
+      padding-inline: 8px;
+      font-family: $font-display;
+      font-weight: 700;
+      font-size: 14px;
+    }
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+    text-transform: capitalize;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: $radius-sm;
+    background: var(--surface-paper);
+  }
+
+  &__messages {
+    display: grid;
+    gap: 12px;
+    max-width: 680px;
+
+    article {
+      @include paper-layer(var(--shadow-paper-sm));
+      padding: 20px;
+      border-radius: $radius-md;
+    }
+
+    small {
+      display: block;
+      margin: 4px 0 10px;
+      color: var(--text-secondary);
+    }
+  }
+
+  &__msg-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__status {
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-primary);
+  }
+}

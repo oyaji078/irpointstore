@@ -1,0 +1,39 @@
+@use '../abstracts/tokens' as *;
+@use '../abstracts/mixins' as *;
+
+.site-footer {
+  padding-block: 32px;
+  border-top: 1px solid var(--border-paper);
+  background: var(--surface-paper);
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    @include mq($bp-mobile) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+  }
+
+  &__copy {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+
+    a:hover {
+      color: var(--text-primary);
+    }
+  }
+}

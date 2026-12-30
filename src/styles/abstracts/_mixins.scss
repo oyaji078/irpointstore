@@ -1,0 +1,18 @@
+@use 'tokens' as *;
+
+@mixin mq($breakpoint) {
+  @media (max-width: $breakpoint) {
+    @content;
+  }
+}
+
+@mixin focus-ring {
+  outline: 2px solid var(--brand-primary, var(--umbrella-dark));
+  outline-offset: 3px;
+}
+
+@mixin paper-layer($shadow: var(--shadow-paper-sm)) {
+  background: var(--surface-card);
+  border: 1px solid var(--border-paper);
+  box-shadow: $shadow;
+}

@@ -1,0 +1,101 @@
+@use '../abstracts/tokens' as *;
+@use '../abstracts/mixins' as *;
+
+// Centered segmented paper-cut wizard in navbar (harmonized with muted poster white)
+.wizard-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: $radius-pill;
+  background: rgba(245, 243, 238, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(17, 33, 29, 0.14);
+  box-shadow:
+    0 3px 0 -1px rgba(209, 204, 194, 0.8),
+    0 6px 16px rgba(17, 33, 29, 0.08);
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: $radius-pill;
+    font-family: $font-display;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease;
+
+    &:hover:not(.wizard-nav__item--active) {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--active {
+      box-shadow: 0 4px 12px rgba(17, 33, 29, 0.16);
+      transform: translateY(-1px);
+
+      &[data-wizard-brand='store'] {
+        background: $pine-950;
+        color: $gold-400;
+      }
+
+      &[data-wizard-brand='sikuota'] {
+        background: $teal-700;
+        color: $lime-400;
+      }
+
+      &[data-wizard-brand='works'] {
+        background: $plum-900;
+        color: $amber-400;
+      }
+    }
+  }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+
+    [data-wizard-brand='store'] & {
+      background: $gold-400;
+    }
+
+    [data-wizard-brand='sikuota'] & {
+      background: $lime-400;
+    }
+
+    [data-wizard-brand='works'] & {
+      background: $amber-400;
+    }
+  }
+
+  @include mq($bp-mobile) {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px;
+    gap: 2px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &__item {
+      padding: 6px 9px;
+      font-size: 10.5px;
+      gap: 4px;
+    }
+  }
+}

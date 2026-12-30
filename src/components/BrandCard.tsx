@@ -1,0 +1,82 @@
+import { Link } from 'react-router-dom';
+import type { Brand } from '../data/brands';
+
+interface BrandCardProps {
+  brand: Brand;
+  index: number;
+}
+
+export function BrandCard({ brand, index }: BrandCardProps) {
+  return (
+    <Link
+      to={brand.path}
+      className={`brand-card brand-card--${brand.id}`}
+      data-reveal
+      data-reveal-delay={String(index + 1)}
+    >
+      <div className="brand-card__stage">
+        <img
+          className="brand-card__stage-bg"
+          src="/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+        />
+
+        {brand.id === 'store' && (
+          <img
+            className="brand-card__stage-mascot"
+            src="/assets/maskotir.webp"
+            alt=""
+            width={600}
+            height={900}
+            loading="lazy"
+          />
+        )}
+
+        {brand.id === 'sikuota' && (
+          <>
+            <img
+              className="brand-card__stage-logo brand-card__stage-logo--light"
+              src="/assets/sikuota-logo-light.svg"
+              alt=""
+              width={210}
+              height={60}
+              loading="lazy"
+            />
+            <img
+              className="brand-card__stage-logo brand-card__stage-logo--dark"
+              src="/assets/sikuota-logo.svg"
+              alt=""
+              width={210}
+              height={60}
+              loading="lazy"
+            />
+          </>
+        )}
+
+        {brand.id === 'works' && (
+          <div className="brand-card__stage-works" aria-hidden="true">
+            <div className="brand-card__stage-works-top">
+              <span>IRPOINT_WORKS.EXE</span>
+              <span>● ● ●</span>
+            </div>
+            <div>
+              <div>&gt; web &amp; sistem</div>
+              <div>&gt; otomasi bisnis</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="brand-card__body">
+        <p className="brand-card__kicker">{brand.category}</p>
+        <h3 className="brand-card__title">{brand.name}</h3>
+        <p className="brand-card__desc">{brand.intro}</p>
+        <span className="brand-card__link">
+          Lihat {brand.name} <span aria-hidden="true">→</span>
+        </span>
+      </div>
+    </Link>
+  );
+}

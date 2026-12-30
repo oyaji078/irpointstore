@@ -1,0 +1,67 @@
+@use '../abstracts/tokens' as *;
+
+// Tier 2: Global semantic tokens (muted poster paper palette)
+:root {
+  --surface-paper: #{$paper-50};
+  --surface-card: #f5f3ee;
+  --surface-layer: #e1ddd4;
+  --text-primary: #{$pine-900};
+  --text-secondary: #4a5d57;
+  --border-paper: rgba(17, 33, 29, 0.12);
+  --border-strong: rgba(17, 33, 29, 0.22);
+
+  --shadow-paper-sm: 0 6px 18px rgba(12, 52, 44, 0.07), 0 1px 3px rgba(12, 52, 44, 0.05);
+  --shadow-paper-md: 0 14px 32px rgba(12, 52, 44, 0.1), 0 2px 6px rgba(12, 52, 44, 0.06);
+  --shadow-paper-lg: 0 26px 56px rgba(12, 52, 44, 0.14), 0 4px 12px rgba(12, 52, 44, 0.06);
+
+  --umbrella-dark: #{$pine-950};
+  --umbrella-primary: #{$emerald-700};
+  --umbrella-gold: #{$gold-400};
+
+  --status-success: #0e7a5f;
+  --status-warning: #c88a24;
+  --status-danger: #b9382c;
+
+  // Default umbrella brand scope (Home)
+  --brand-bg: var(--surface-paper);
+  --brand-layer: var(--surface-layer);
+  --brand-dark: #{$pine-950};
+  --brand-primary: #{$emerald-700};
+  --brand-accent: #{$gold-400};
+  --brand-accent-ink: #{$pine-950};
+  --brand-soft: rgba(212, 166, 74, 0.16);
+}
+
+// Tier 3: Scoped business-unit themes
+[data-brand='store'] {
+  --brand-bg: #f6f4ee;
+  --brand-layer: #e7e2d5;
+  --brand-dark: #{$pine-950};
+  --brand-primary: #{$emerald-700};
+  --brand-accent: #{$gold-400};
+  --brand-accent-ink: #{$pine-950};
+  --brand-soft: rgba(212, 166, 74, 0.18);
+  --brand-tint-filter: sepia(0.28) hue-rotate(115deg) saturate(1.15) brightness(0.92);
+}
+
+[data-brand='sikuota'] {
+  --brand-bg: #f1f7f4;
+  --brand-layer: #deede5;
+  --brand-dark: #{$pine-950};
+  --brand-primary: #{$teal-700};
+  --brand-accent: #{$lime-400};
+  --brand-accent-ink: #{$pine-950};
+  --brand-soft: rgba(227, 239, 38, 0.28);
+  --brand-tint-filter: sepia(0.35) hue-rotate(120deg) saturate(1.35) brightness(0.95);
+}
+
+[data-brand='works'] {
+  --brand-bg: #faf4ee;
+  --brand-layer: #f0e1d4;
+  --brand-dark: #{$plum-900};
+  --brand-primary: #{$plum-700};
+  --brand-accent: #{$amber-400};
+  --brand-accent-ink: #{$plum-900};
+  --brand-soft: rgba(243, 166, 107, 0.22);
+  --brand-tint-filter: sepia(0.35) hue-rotate(255deg) saturate(0.95) brightness(0.92);
+}

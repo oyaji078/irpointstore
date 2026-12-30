@@ -1,0 +1,28 @@
+// Tier 1: Primitive design tokens (compile-time Sass variables & breakpoints)
+$font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+$font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+$bp-tablet: 1024px;
+$bp-mobile: 768px;
+$bp-small: 420px;
+
+$radius-sm: 10px;
+$radius-md: 16px;
+$radius-lg: 24px;
+$radius-pill: 999px;
+
+$container-max: 1260px;
+$header-height: 80px;
+$header-height-mobile: 66px;
+
+// Brand primitive anchors
+$pine-950: #0c342c;
+$pine-900: #11211d;
+$emerald-700: #145946;
+$teal-700: #076653;
+$lime-400: #e3ef26;
+$gold-400: #d4a64a;
+$plum-900: #2b1e34;
+$plum-700: #4a3359;
+$amber-400: #f3a66b;
+$paper-50: #ece9e2;

@@ -1,0 +1,266 @@
+@use '../abstracts/tokens' as *;
+@use '../abstracts/mixins' as *;
+
+// Editorial Paper-Cut Specimen Cards (no AI-slop badges, no gradient bars, no generic pill tags)
+.ecosystem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+
+  @include mq($bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq($bp-mobile) {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.brand-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 460px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-paper);
+  box-shadow:
+    0 6px 0 -2px var(--surface-layer),
+    0 6px 0 -1px var(--border-paper),
+    var(--shadow-paper-sm);
+  overflow: hidden;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+
+  // Tactile paper-cut showcase window at top of card
+  &__stage {
+    position: relative;
+    height: 210px;
+    padding: 20px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--surface-paper);
+    border-bottom: 1px solid var(--border-paper);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  &__stage-bg {
+    position: absolute;
+    bottom: -14px;
+    left: 0;
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    object-position: top center;
+    opacity: 0.42;
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &__stage-mascot {
+    position: relative;
+    z-index: 2;
+    max-height: 168px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 16px rgba(12, 52, 44, 0.18));
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &__stage-logo {
+    position: relative;
+    z-index: 2;
+    width: min(74%, 210px);
+    height: auto;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &__stage-logo--dark {
+    display: none;
+  }
+
+  &__stage-works {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: $plum-900;
+    color: $amber-400;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 24px rgba(43, 30, 52, 0.22);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &__stage-works-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    opacity: 0.78;
+    border-bottom: 1px solid rgba(243, 166, 107, 0.26);
+    padding-bottom: 8px;
+  }
+
+  &__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 30px 30px;
+  }
+
+  &__kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    transition: color 0.35s ease;
+  }
+
+  &__title {
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+
+  &__desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    transition: color 0.35s ease;
+  }
+
+  &__link {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: $font-display;
+    font-size: 14px;
+    font-weight: 700;
+    transition: gap 0.28s ease, color 0.35s ease;
+  }
+
+  &:hover {
+    transform: translateY(-7px);
+    box-shadow:
+      0 12px 0 -3px rgba(17, 33, 29, 0.1),
+      var(--shadow-paper-lg);
+
+    .brand-card__stage-bg {
+      transform: translateY(-4px) scale(1.03);
+      opacity: 0.28;
+    }
+
+    .brand-card__stage-mascot,
+    .brand-card__stage-logo,
+    .brand-card__stage-works {
+      transform: translateY(-4px);
+    }
+
+    .brand-card__link {
+      gap: 14px;
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // Distinct per-brand hover palettes
+  &--store:hover {
+    background: $pine-950;
+    border-color: $gold-400;
+    color: #ffffff;
+
+    .brand-card__stage {
+      background: #114338;
+      border-color: rgba(212, 166, 74, 0.3);
+    }
+
+    .brand-card__kicker,
+    .brand-card__desc {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .brand-card__link {
+      color: $gold-400;
+    }
+  }
+
+  &--sikuota:hover {
+    background: $teal-700;
+    border-color: $lime-400;
+    color: #ffffff;
+
+    .brand-card__stage {
+      background: $pine-950;
+      border-color: rgba(227, 239, 38, 0.35);
+    }
+
+    .brand-card__stage-logo--light {
+      display: none;
+    }
+
+    .brand-card__stage-logo--dark {
+      display: block;
+    }
+
+    .brand-card__kicker,
+    .brand-card__desc {
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .brand-card__link {
+      color: $lime-400;
+    }
+  }
+
+  &--works:hover {
+    background: $plum-900;
+    border-color: $amber-400;
+    color: #faf4ee;
+
+    .brand-card__stage {
+      background: #3a2947;
+      border-color: rgba(243, 166, 107, 0.35);
+    }
+
+    .brand-card__kicker,
+    .brand-card__desc {
+      color: rgba(250, 244, 238, 0.82);
+    }
+
+    .brand-card__link {
+      color: $amber-400;
+    }
+  }
+
+  @include mq($bp-mobile) {
+    min-height: auto;
+
+    &__stage {
+      height: 185px;
+    }
+
+    &__body {
+      padding: 22px 24px 24px;
+    }
+
+    &__title {
+      font-size: 26px;
+    }
+  }
+}

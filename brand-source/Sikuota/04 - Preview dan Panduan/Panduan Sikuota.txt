@@ -1,0 +1,26 @@
+SIKUOTA — BRAND IDENTITY
+Part of IRPoint Store
+
+IDENTITAS
+S-Connect: bentuk huruf S terhubung menggambarkan konektivitas dan layanan kuota digital. Tidak menggunakan simbol tetesan darah atau balon.
+Palet resmi: #E3EF26, #076653, #0C342C, #D9D9D9.
+Tipografi: Poppins Bold untuk identitas, Inter untuk informasi pendukung.
+Untuk latar terang, logo memakai hijau teal dan hijau gelap agar kontras;
+untuk latar gelap, gunakan varian lime dan abu-abu terang.
+
+ISI PAKET
+01 - SVG Editable: tujuh artboard vektor, dengan bentuk, grup, warna dan teks yang dapat diedit.
+02 - PNG Siap Pakai: ekspor resolusi tinggi (logo 1600x600; profil, logo susun, maskot 1080x1080; QRIS dan pamflet 1080x1350).
+03 - Logo Transparan dan Outline: logo horizontal dan simbol S-Connect transparan, serta dua SVG logo dengan tulisan dikonversi menjadi kurva.
+04 - Preview dan Panduan: brand board dan petunjuk ini.
+qa: contoh ikon dalam 24 dan 48 piksel.
+
+CARA PAKAI
+1. Ekstrak ZIP. Buka SVG dengan Inkscape (gratis) untuk mengedit. SVG juga dapat diimpor ke Figma, tetapi periksa kembali teks dan grup setelah impor.
+2. Gunakan Poppins dan Inter jika mengedit teks; font tidak disertakan. Logo Outline tidak memerlukan font tersebut, tetapi tulisan tidak lagi berupa teks.
+3. Untuk profil Telegram/bot, gunakan 03 - Ikon Profil Bot.png. Untuk penempatan logo di desain lain, gunakan versi transparan dengan kontras yang sesuai.
+4. Template QRIS sengaja memiliki ruang putih kosong (700x700 px pada artboard 1080x1350, mulai x=72, y=403). Tambahkan QRIS resmi milik usaha, termasuk margin putih dari penyedia pembayaran. Jangan meregangkan kode. Uji pindai kode hasil akhir sebelum dipublikasikan.
+5. Simpan SVG sebagai master dan ekspor PNG baru ketika melakukan revisi.
+
+CATATAN
+Ini adalah versi uji rebranding Sikuota yang dapat digunakan mandiri, bukan dokumen atau artifact native Claude. Paket tidak mengubah desain Kuota Disini sebelumnya. Nama dan simbol belum diperiksa ketersediaan merek dagangnya.

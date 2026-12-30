@@ -1,0 +1,145 @@
+@use '../abstracts/tokens' as *;
+@use '../abstracts/mixins' as *;
+
+// Typography-only hero foreground (no card/box container blocking the paper-cut bridge & mountains)
+.home-hero-typo {
+  text-align: center;
+  animation: diorama-enter-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+
+  .eyebrow {
+    color: $pine-950;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95);
+  }
+
+  h1 {
+    font-size: clamp(28px, 3.6vw, 48px);
+    margin: 10px 0 12px;
+    color: $pine-900;
+    text-shadow:
+      0 2px 18px rgba(255, 255, 255, 0.98),
+      0 1px 2px rgba(255, 255, 255, 0.9);
+  }
+
+  &__lead {
+    font-size: clamp(14px, 1.1vw, 16px);
+    line-height: 1.6;
+    color: $pine-900;
+    font-weight: 500;
+    max-width: 520px;
+    margin-inline: auto;
+    text-shadow: 0 1px 14px rgba(255, 255, 255, 0.98);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  @include mq($bp-mobile) {
+    h1 {
+      font-size: clamp(25px, 6.8vw, 34px);
+    }
+  }
+}
+
+.ecosystem-section {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-paper);
+
+  &__ornament {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(42vw, 480px);
+    pointer-events: none;
+
+    img {
+      width: 100%;
+      height: auto;
+      opacity: 0.5;
+      filter: drop-shadow(0 12px 22px rgba(17, 33, 29, 0.1));
+    }
+
+    @include mq($bp-mobile) {
+      width: 240px;
+
+      img {
+        opacity: 0.34;
+      }
+    }
+  }
+}
+
+.about-band {
+  padding-block: 104px;
+  background: linear-gradient(180deg, #0c342c 0%, #102a24 100%);
+  color: #ffffff;
+
+  .eyebrow {
+    color: var(--umbrella-gold);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 40px;
+    align-items: end;
+    margin-top: 14px;
+
+    @include mq($bp-mobile) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+
+  h2 {
+    font-size: clamp(32px, 4.2vw, 54px);
+
+    em {
+      color: var(--umbrella-gold);
+    }
+  }
+
+  &__text {
+    font-size: 16px;
+    line-height: 1.75;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  &__pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 44px;
+
+    @include mq($bp-mobile) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__pillar {
+    padding: 26px;
+    border-radius: 12px;
+    background: rgba(16, 62, 52, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+
+    strong {
+      display: block;
+      font-family: $font-display;
+      font-size: 17px;
+      margin-bottom: 8px;
+      color: var(--umbrella-gold);
+    }
+
+    p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.78);
+    }
+  }
+}
