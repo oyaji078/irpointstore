@@ -22,6 +22,7 @@ export function SiteFooter() {
               {brand.name}
             </Link>
           ))}
+          <Link to="/peta-situs">Peta Situs</Link>
         </div>
       </div>
     </footer>
