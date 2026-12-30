@@ -23,6 +23,14 @@ function formatTikTokUrl(raw: string): string {
   return `https://tiktok.com/@${handle}`;
 }
 
+function formatShortHost(raw: string): string {
+  try {
+    return new URL(raw).hostname.replace(/^www\./, '');
+  } catch {
+    return raw;
+  }
+}
+
 export function FloatingContact() {
   const { pathname } = useLocation();
   const { siteConfig, resolveContact } = useContact();
@@ -148,7 +156,7 @@ export function FloatingContact() {
                 <span className="floating-contact__badge">↗</span>
                 <span className="floating-contact__meta">
                   <strong>Sosial Media</strong>
-                  <small>{contact.socialUrl}</small>
+                  <small>{formatShortHost(contact.socialUrl)}</small>
                 </span>
               </a>
             )}

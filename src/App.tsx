@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ContactProvider, useContact } from './context/ContactContext';
 import { ScrollTop } from './components/ScrollTop';
 import { SiteFooter } from './components/SiteFooter';
@@ -21,6 +21,8 @@ function AppRoutes() {
       {siteConfig.brands.map((brand) => (
         <Route key={brand.id} path={brand.path} element={<BrandPage brandId={brand.id} />} />
       ))}
+      <Route path="/irpoint-store" element={<Navigate to="/store" replace />} />
+      <Route path="/irpoint-works" element={<Navigate to="/works" replace />} />
       <Route
         path="/admin"
         element={

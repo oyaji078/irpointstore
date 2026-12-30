@@ -131,7 +131,16 @@ export function ContactSection({ brandId, brandName }: ContactSectionProps) {
             {contact.socialUrl && (
               <a href={contact.socialUrl} target="_blank" rel="noopener noreferrer">
                 <strong>Sosial Media {brandName ? brandName : ''}</strong>
-                <span>{contact.socialUrl} ↗</span>
+                <span>
+                  {(() => {
+                    try {
+                      return new URL(contact.socialUrl).hostname.replace(/^www\./, '');
+                    } catch {
+                      return contact.socialUrl;
+                    }
+                  })()}{' '}
+                  ↗
+                </span>
               </a>
             )}
           </div>

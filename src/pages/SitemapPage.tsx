@@ -35,7 +35,7 @@ export function SitemapPage() {
             </p>
             <div style={{ display: 'grid', gap: 10, marginTop: 'auto' }}>
               <Link to="/" className="brand-card__link">
-                Beranda (/) →
+                Beranda →
               </Link>
               <a href="/#usaha" className="brand-card__link">
                 Lini Usaha →
@@ -59,7 +59,7 @@ export function SitemapPage() {
             <div style={{ display: 'grid', gap: 10, marginTop: 'auto' }}>
               {siteConfig.brands.map((brand) => (
                 <Link key={brand.id} to={brand.path} className="brand-card__link">
-                  {brand.name} ({brand.path}) →
+                  {brand.name} →
                 </Link>
               ))}
             </div>
@@ -77,13 +77,13 @@ export function SitemapPage() {
             </p>
             <div style={{ display: 'grid', gap: 10, marginTop: 'auto' }}>
               <a href="/sitemap.xml" className="brand-card__link">
-                XML Sitemap (/sitemap.xml) →
+                XML Sitemap →
               </a>
               <a href="/robots.txt" className="brand-card__link">
-                Robots (/robots.txt) →
+                Robots.txt →
               </a>
               <a href="/llms.txt" className="brand-card__link">
-                GEO Info (/llms.txt) →
+                GEO Info (llms.txt) →
               </a>
             </div>
           </div>

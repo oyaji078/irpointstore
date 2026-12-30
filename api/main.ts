@@ -12,6 +12,7 @@ import {
   Param,
   Post,
   Put,
+  Req,
   Res,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -59,7 +60,68 @@ const uploadsDir = join(dataDir, 'uploads');
 const configPath = join(dataDir, 'config.json');
 const messagesPath = join(dataDir, 'messages.json');
 const usersPath = join(dataDir, 'users.json');
-const sessions = new Map<string, string>();
+const sessions = new Map<string, { username: string; expiresAt: number }>();
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
+
+function getClientIp(req: Request): string {
+  const fwd = req.headers['x-forwarded-for'];
+  const first = Array.isArray(fwd) ? fwd[0] : fwd?.split(',')[0];
+  return (first || req.ip || 'unknown').trim();
+}
+
+function enforceRateLimit(key: string, maxRequests: number, windowMs: number) {
+  const now = Date.now();
+  const entry = rateLimitStore.get(key);
+  if (!entry || now > entry.resetAt) {
+    rateLimitStore.set(key, { count: 1, resetAt: now + windowMs });
+    return;
+  }
+  if (entry.count >= maxRequests) {
+    throw new HttpException('Too Many Requests', 429);
+  }
+  entry.count += 1;
+}
+
+function sanitizeText(value: unknown, maxLen = 2000): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/\0/g, '')
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+    .replace(/[<>]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function sanitizeContactField(value: unknown, maxLen = 200): string {
+  const cleaned = sanitizeText(value, maxLen);
+  if (/^(javascript|data|vbscript):/i.test(cleaned)) return '';
+  return cleaned;
+}
+
+function isValidImageBuffer(mimeType: string, buf: Buffer): boolean {
+  if (mimeType === 'image/png') {
+    return buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  }
+  if (mimeType === 'image/jpeg') {
+    return buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      buf.length > 12 &&
+      buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buf.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  if (mimeType === 'image/svg+xml') {
+    const text = buf.toString('utf8');
+    return (
+      text.includes('<svg') &&
+      !/<script|javascript:|data:text\/html|on\w+\s*=/i.test(text)
+    );
+  }
+  return false;
+}
 const defaultContact: Contact = {
   whatsapp: '',
   email: '',
@@ -100,9 +162,12 @@ function saveJson(path: string, value: unknown) {
 
 function checkAuth(header?: string): string {
   const token = header?.replace(/^Bearer /, '');
-  const username = token ? sessions.get(token) : undefined;
-  if (!username) throw new HttpException('Unauthorized', 401);
-  return username;
+  const session = token ? sessions.get(token) : undefined;
+  if (!session || Date.now() > session.expiresAt) {
+    if (token) sessions.delete(token);
+    throw new HttpException('Unauthorized', 401);
+  }
+  return session.username;
 }
 
 let pool: mysql.Pool | null = null;
@@ -213,21 +278,20 @@ class ApiController implements OnModuleInit {
   }
 
   @Post('messages')
-  async message(@Body() body: Record<string, unknown>) {
-    const { name, contact, message } = body;
-    if (
-      [name, contact, message].some(
-        (v) => typeof v !== 'string' || !v.trim() || v.length > 2000,
-      )
-    ) {
+  async message(@Req() req: Request, @Body() body: Record<string, unknown>) {
+    enforceRateLimit(`msg:${getClientIp(req)}`, 10, 10 * 60 * 1000);
+    const name = sanitizeText(body.name, 120);
+    const contact = sanitizeText(body.contact, 160);
+    const message = sanitizeText(body.message, 2000);
+    if (!name || !contact || !message) {
       throw new HttpException('Invalid message', 400);
     }
 
     const record: MessageRecord = {
       id: randomUUID(),
-      name: String(name).trim(),
-      contact: String(contact).trim(),
-      message: String(message).trim(),
+      name,
+      contact,
+      message,
       createdAt: new Date().toISOString(),
     };
 
@@ -307,6 +371,9 @@ class ApiController implements OnModuleInit {
     if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024) {
       throw new HttpException('Ukuran gambar maksimal 2 MB', 400);
     }
+    if (!isValidImageBuffer(mimeType, buffer)) {
+      throw new HttpException('Isi file gambar tidak valid atau berbahaya', 400);
+    }
 
     const id = randomUUID();
     if (pool) {
@@ -342,10 +409,13 @@ class ApiController implements OnModuleInit {
   }
 
   @Post('admin/login')
-  async login(@Body() body: { username?: string; password?: string }) {
+  async login(@Req() req: Request, @Body() body: { username?: string; password?: string }) {
+    enforceRateLimit(`login:${getClientIp(req)}`, 8, 15 * 60 * 1000);
     const username = typeof body.username === 'string' ? body.username.trim() : '';
     const password = typeof body.password === 'string' ? body.password : '';
-    if (!username || !password) throw new HttpException('Forbidden', 403);
+    if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(username) || !password || password.length > 128) {
+      throw new HttpException('Forbidden', 403);
+    }
 
     let storedHash: string | null = null;
     if (pool) {
@@ -367,8 +437,15 @@ class ApiController implements OnModuleInit {
     }
 
     const token = randomUUID();
-    sessions.set(token, username);
+    sessions.set(token, { username, expiresAt: Date.now() + SESSION_TTL_MS });
     return { token, username };
+  }
+
+  @Post('admin/logout')
+  async logout(@Headers('authorization') auth: string | undefined) {
+    const token = auth?.replace(/^Bearer /, '');
+    if (token) sessions.delete(token);
+    return { ok: true };
   }
 
   @Get('admin/users')
@@ -489,10 +566,19 @@ class ApiController implements OnModuleInit {
       throw new HttpException('Invalid contact', 400);
     }
 
+    const safeContact: Contact = {
+      whatsapp: sanitizeContactField(contact.whatsapp),
+      email: sanitizeContactField(contact.email),
+      telegram: sanitizeContactField(contact.telegram),
+      instagram: sanitizeContactField(contact.instagram),
+      tiktok: sanitizeContactField(contact.tiktok),
+      socialUrl: sanitizeContactField(contact.socialUrl),
+    };
+
     const current = await this.config();
     const next: StoredConfig = {
-      contactMode: body.contactMode ?? current.contactMode ?? 'per-unit',
-      contact: { ...defaultContact, ...contact },
+      contactMode: body.contactMode === 'shared' ? 'shared' : 'per-unit',
+      contact: safeContact,
       brandContacts: body.brandContacts ?? current.brandContacts ?? undefined,
       hero: body.hero ?? current.hero ?? undefined,
       about: body.about ?? current.about ?? undefined,
@@ -548,11 +634,15 @@ class AppModule {}
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: true });
   const server = app.getHttpAdapter().getInstance() as Express;
+  server.disable('x-powered-by');
+  server.set('trust proxy', 1);
   server.use(express.json({ limit: '4mb' }));
   server.use((_req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     next();
   });
 
@@ -564,6 +654,13 @@ async function bootstrap() {
   const distDir = candidates.find((dir) => existsSync(join(dir, 'index.html')));
 
   if (distDir) {
+    const ardPath = join(distDir, '.well-known', 'ard.json');
+    if (existsSync(ardPath)) {
+      server.get('/.well-known/ard.json', (_req: Request, res: Response) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.sendFile(ardPath);
+      });
+    }
     server.use(
       '/assets',
       express.static(join(distDir, 'assets'), {
@@ -574,7 +671,7 @@ async function bootstrap() {
         },
       }),
     );
-    server.use(express.static(distDir, { maxAge: '1h', dotfiles: 'allow' }));
+    server.use(express.static(distDir, { maxAge: '1h', dotfiles: 'deny' }));
     server.use((req: Request, res: Response, next: NextFunction) => {
       if (req.method !== 'GET' || req.path.startsWith('/api')) {
         return next();

@@ -140,6 +140,10 @@ export default function AdminPage() {
     const form = new FormData(e.currentTarget);
     const username = String(form.get('username') ?? '').trim();
     const password = String(form.get('password') ?? '');
+    if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(username) || !password || password.length > 128) {
+      setStatus('Username atau kata sandi tidak valid.');
+      return;
+    }
     setStatus('');
 
     try {
@@ -148,6 +152,10 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
+      if (res.status === 429) {
+        setStatus('Terlalu banyak percobaan login. Coba lagi nanti.');
+        return;
+      }
       if (!res.ok) throw new Error();
       const data = (await res.json()) as { token: string; username: string };
       sessionStorage.setItem('irpoint_token', data.token);
@@ -161,6 +169,12 @@ export default function AdminPage() {
   };
 
   const logout = () => {
+    if (token) {
+      fetch('/api/admin/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
     sessionStorage.removeItem('irpoint_token');
     sessionStorage.removeItem('irpoint_user');
     setToken('');
@@ -493,8 +507,9 @@ export default function AdminPage() {
                   name="username"
                   type="text"
                   required
+                  maxLength={40}
                   autoComplete="username"
-                  placeholder="admin"
+                  placeholder="Masukkan username"
                 />
               </label>
               <label>
@@ -503,8 +518,9 @@ export default function AdminPage() {
                   name="password"
                   type="password"
                   required
+                  maxLength={128}
                   autoComplete="current-password"
-                  placeholder="••••••••"
+                  placeholder="Masukkan kata sandi"
                 />
               </label>
               <button className="btn btn--primary" type="submit">

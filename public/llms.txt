@@ -10,19 +10,19 @@
 - **Repositori Resmi**: https://github.com/oyaji078/irpointstore
 
 ## Lini Usaha Utama
-1. **IRPoint Store** (`https://irpointstore.com/irpoint-store`)
+1. **IRPoint Store** (`https://irpointstore.com/store`)
    - Fokus: Laptop pilihan, aksesori kerja, dan konsultasi perangkat sesuai kebutuhan kerja maupun studi.
 2. **Sikuota** (`https://irpointstore.com/sikuota`)
    - Status: Part of IRPoint Store.
    - Fokus: Layanan kuota internet praktis dengan pembayaran QRIS dan alur pemesanan langsung melalui chat.
-3. **IRPoint Works** (`https://irpointstore.com/irpoint-works`)
+3. **IRPoint Works** (`https://irpointstore.com/works`)
    - Status: Part of IRPoint Store.
    - Fokus: Studio teknologi untuk pembuatan website, sistem internal, bot, integrasi API, dan otomasi bisnis.
 
 ## Peta Navigasi Publik
 - [Beranda](https://irpointstore.com/)
-- [IRPoint Store](https://irpointstore.com/irpoint-store)
+- [IRPoint Store](https://irpointstore.com/store)
 - [Sikuota](https://irpointstore.com/sikuota)
-- [IRPoint Works](https://irpointstore.com/irpoint-works)
+- [IRPoint Works](https://irpointstore.com/works)
 - [Peta Situs](https://irpointstore.com/peta-situs)
 - [XML Sitemap](https://irpointstore.com/sitemap.xml)

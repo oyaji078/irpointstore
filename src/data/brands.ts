@@ -36,7 +36,7 @@ export const brands: Brand[] = [
   {
     id: 'store',
     name: 'IRPoint Store',
-    path: '/irpoint-store',
+    path: '/store',
     category: 'Hardware & Perangkat',
     role: 'Induk usaha · Laptop & perangkat kerja',
     title: 'Perangkat tepat untuk langkah yang lebih besar.',
@@ -156,7 +156,7 @@ export const brands: Brand[] = [
   {
     id: 'works',
     name: 'IRPoint Works',
-    path: '/irpoint-works',
+    path: '/works',
     category: 'Studio Teknologi',
     role: 'Part of IRPoint Store · Web & otomasi',
     title: 'Ide yang baik layak dibuat menjadi nyata.',
