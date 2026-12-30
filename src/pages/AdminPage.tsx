@@ -1,8 +1,26 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useContact, type SiteConfig } from '../context/ContactContext';
-import { defaultSiteConfig, type MediaConfig } from '../data/siteConfig';
+import type { Brand } from '../data/brands';
+import { defaultSiteConfig, type FaqItem, type MediaConfig } from '../data/siteConfig';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import {
+  IconClose,
+  IconDashboard,
+  IconEdit,
+  IconExternal,
+  IconEye,
+  IconFaq,
+  IconHome,
+  IconImage,
+  IconLayers,
+  IconLogout,
+  IconMail,
+  IconPhone,
+  IconPlus,
+  IconShield,
+  IconTrash,
+} from '../components/AdminIcons';
 
 interface MessageItem {
   id: string;
@@ -26,13 +44,20 @@ interface AdminUserItem {
 
 type TabKey =
   | 'overview'
+  | 'brands'
   | 'contact'
   | 'home'
-  | 'brands'
   | 'faqs'
   | 'media'
   | 'messages'
   | 'security';
+
+type DetailModal =
+  | { type: 'brand'; brand: Brand; index: number }
+  | { type: 'faq'; faq: FaqItem; index: number }
+  | { type: 'message'; message: MessageItem }
+  | { type: 'media'; title: string; url: string; meta: string }
+  | null;
 
 const MEDIA_SLOTS: Array<{ key: keyof MediaConfig; label: string; hint: string }> = [
   { key: 'mascotUrl', label: 'Maskot Hero Utama', hint: 'Ditampilkan di tengah matahari beranda' },
@@ -44,8 +69,8 @@ const MEDIA_SLOTS: Array<{ key: keyof MediaConfig; label: string; hint: string }
 
 export default function AdminPage() {
   useDocumentMeta({
-    title: 'Admin Console — IRPoint',
-    description: 'Panel pengelolaan konten, gambar, dan kontak IRPoint.',
+    title: 'Dashboard Admin — IRPoint',
+    description: 'Panel pengelolaan konten, lini usaha, media, dan kontak IRPoint.',
     path: '/admin',
     themeColor: '#0c342c',
     noIndex: true,
@@ -60,6 +85,9 @@ export default function AdminPage() {
   const [mediaList, setMediaList] = useState<MediaItem[]>([]);
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [tab, setTab] = useState<TabKey>('overview');
+  const [editingBrandIdx, setEditingBrandIdx] = useState<number | null>(null);
+  const [editingFaqIdx, setEditingFaqIdx] = useState<number | null>(null);
+  const [detail, setDetail] = useState<DetailModal>(null);
   const [searchMsg, setSearchMsg] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [newUsername, setNewUsername] = useState('');
@@ -270,7 +298,7 @@ export default function AdminPage() {
   const addBusinessUnit = () => {
     const num = siteConfig.brands.length + 1;
     const id = `unit-${Date.now().toString(36)}`;
-    const newBrand = {
+    const newBrand: Brand = {
       id,
       name: `Lini Usaha ${num}`,
       path: `/usaha-${num}`,
@@ -293,7 +321,18 @@ export default function AdminPage() {
         [id]: { whatsapp: '', email: '', telegram: '' },
       },
     });
-    setStatus('Lini usaha ditambahkan. Klik Simpan semua lini usaha untuk menyimpan ke DB.');
+    setEditingBrandIdx(siteConfig.brands.length);
+    setStatus('Lini usaha baru ditambahkan. Edit detail lalu klik Simpan.');
+  };
+
+  const addFaqItem = () => {
+    const nextFaqs = [
+      ...siteConfig.faqs,
+      { question: 'Pertanyaan baru?', answer: 'Jawaban singkat dan jelas.' },
+    ];
+    setSiteConfig({ ...siteConfig, faqs: nextFaqs });
+    setEditingFaqIdx(nextFaqs.length - 1);
+    setStatus('FAQ baru ditambahkan. Edit lalu klik Simpan.');
   };
 
   const updatePassword = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -328,7 +367,10 @@ export default function AdminPage() {
       });
       if (!res.ok) throw new Error();
       const created = (await res.json()) as { username: string };
-      setUsers((prev) => [...prev, { username: created.username, createdAt: new Date().toISOString() }]);
+      setUsers((prev) => [
+        ...prev,
+        { username: created.username, createdAt: new Date().toISOString() },
+      ]);
       setNewUsername('');
       setNewUserPass('');
       setStatus(`Akun @${created.username} berhasil dibuat.`);
@@ -359,6 +401,7 @@ export default function AdminPage() {
       });
       if (!res.ok) throw new Error();
       setMessages((prev) => prev.filter((m) => m.id !== id));
+      if (detail?.type === 'message' && detail.message.id === id) setDetail(null);
       setStatus('Pesan dihapus.');
     } catch {
       setStatus('Gagal menghapus pesan.');
@@ -392,9 +435,9 @@ export default function AdminPage() {
 
           <div className="admin-login__panel">
             <p className="eyebrow">IRPOINT / ADMIN</p>
-            <h1>Masuk ke panel</h1>
+            <h1>Masuk ke dashboard</h1>
             <p className="admin-login__subtitle">
-              Kelola konten beranda, lini usaha, gambar, kontak, dan pesan masuk.
+              Kelola lini usaha, kontak, beranda, gambar, FAQ, dan pesan masuk.
             </p>
 
             <form className="admin-login__form" onSubmit={login}>
@@ -434,7 +477,23 @@ export default function AdminPage() {
     );
   }
 
-  const activeContacts = Object.values(siteConfig.contact).filter((v) => v.trim()).length;
+  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
+    { key: 'overview', label: 'Dashboard', icon: <IconDashboard /> },
+    { key: 'brands', label: 'Lini Usaha', icon: <IconLayers /> },
+    { key: 'contact', label: 'Kontak', icon: <IconPhone /> },
+    { key: 'home', label: 'Beranda & Pilar', icon: <IconHome /> },
+    { key: 'faqs', label: 'Tanya Jawab (AEO)', icon: <IconFaq /> },
+    { key: 'media', label: 'Gambar & Media', icon: <IconImage /> },
+    { key: 'messages', label: `Pesan Masuk (${messages.length})`, icon: <IconMail /> },
+    { key: 'security', label: 'Akun Admin', icon: <IconShield /> },
+  ];
+
+  const getBrandImage = (brand: Brand) => {
+    if (brand.imageUrl) return brand.imageUrl;
+    if (brand.id === 'store') return siteConfig.media.storeImageUrl;
+    if (brand.id === 'sikuota') return siteConfig.media.sikuotaMascotUrl;
+    return siteConfig.media.mascotUrl;
+  };
 
   return (
     <main className="admin-console shell">
@@ -443,48 +502,42 @@ export default function AdminPage() {
           <div className="admin-console__brand">
             <span className="admin-console__avatar">IR</span>
             <div>
-              <strong>IRPoint Console</strong>
+              <strong>IRPoint Admin</strong>
               <small>@{adminUser}</small>
             </div>
           </div>
 
-          <nav className="admin-console__nav" aria-label="Menu admin">
-            {(
-              [
-                ['overview', 'Ringkasan'],
-                ['contact', 'Kontak & Tautan'],
-                ['home', 'Beranda & Pilar'],
-                ['brands', 'Lini Usaha & Layanan'],
-                ['faqs', 'Tanya Jawab (AEO)'],
-                ['media', 'Gambar & Media'],
-                ['messages', `Pesan Masuk (${messages.length})`],
-                ['security', 'Akun & Sandi'],
-              ] as const
-            ).map(([key, label]) => (
+          <nav className="admin-console__nav" aria-label="Menu dashboard">
+            {navItems.map((item) => (
               <button
-                key={key}
+                key={item.key}
                 type="button"
                 className={
-                  tab === key
+                  tab === item.key
                     ? 'admin-console__nav-item admin-console__nav-item--active'
                     : 'admin-console__nav-item'
                 }
                 onClick={() => {
-                  setTab(key);
+                  setTab(item.key);
+                  setEditingBrandIdx(null);
+                  setEditingFaqIdx(null);
                   setStatus('');
                 }}
               >
-                <span>{label}</span>
+                {item.icon}
+                <span>{item.label}</span>
               </button>
             ))}
           </nav>
 
           <div className="admin-console__sidebar-foot">
             <Link to="/" className="btn btn--outline btn--sm">
-              Lihat Web ↗
+              <IconExternal />
+              <span>Web</span>
             </Link>
             <button type="button" className="btn btn--outline btn--sm" onClick={logout}>
-              Keluar
+              <IconLogout />
+              <span>Keluar</span>
             </button>
           </div>
         </aside>
@@ -492,17 +545,8 @@ export default function AdminPage() {
         <section className="admin-console__main">
           <header className="admin-console__topbar">
             <div>
-              <p className="eyebrow">PANEL PENGELOLAAN</p>
-              <h1>
-                {tab === 'overview' && 'Ringkasan Ekosistem'}
-                {tab === 'contact' && 'Kontak & Tautan'}
-                {tab === 'home' && 'Beranda & Tentang Kami'}
-                {tab === 'brands' && 'Lini Usaha & Layanan'}
-                {tab === 'faqs' && 'Tanya Jawab (AEO)'}
-                {tab === 'media' && 'Gambar & Media'}
-                {tab === 'messages' && 'Pesan Masuk'}
-                {tab === 'security' && 'Akun & Keamanan'}
-              </h1>
+              <p className="eyebrow">IRPOINT ADMIN DASHBOARD</p>
+              <h1>{navItems.find((n) => n.key === tab)?.label}</h1>
             </div>
             {status && (
               <div className="admin-console__toast" role="status">
@@ -515,48 +559,494 @@ export default function AdminPage() {
             <div className="admin-console__overview">
               <div className="admin-console__stats">
                 <article className="admin-stat">
-                  <span>Unit Usaha</span>
+                  <div className="admin-stat__head">
+                    <span>Lini Usaha</span>
+                    <IconLayers size={18} />
+                  </div>
                   <strong>{siteConfig.brands.length}</strong>
-                  <small>Kelola di Lini Usaha</small>
+                  <small>Unit bisnis aktif</small>
                 </article>
                 <article className="admin-stat">
-                  <span>Pesan Masuk</span>
+                  <div className="admin-stat__head">
+                    <span>Pesan Masuk</span>
+                    <IconMail size={18} />
+                  </div>
                   <strong>{messages.length}</strong>
-                  <small>Dari form kontak publik</small>
+                  <small>Inbox tersimpan di DB</small>
                 </article>
                 <article className="admin-stat">
-                  <span>Tanya Jawab</span>
+                  <div className="admin-stat__head">
+                    <span>FAQ (AEO)</span>
+                    <IconFaq size={18} />
+                  </div>
                   <strong>{siteConfig.faqs.length}</strong>
-                  <small>FAQ AEO di beranda</small>
+                  <small>Pertanyaan beranda</small>
                 </article>
                 <article className="admin-stat">
-                  <span>Media DB</span>
+                  <div className="admin-stat__head">
+                    <span>Media DB</span>
+                    <IconImage size={18} />
+                  </div>
                   <strong>{mediaList.length}</strong>
-                  <small>{activeContacts}/3 kontak utama</small>
+                  <small>Asset diunggah</small>
                 </article>
               </div>
 
-              <div className="admin-console__quick">
-                <h2>Aksi Cepat</h2>
-                <div className="admin-console__quick-grid">
-                  <button type="button" onClick={() => setTab('brands')}>
-                    <strong>Tambah / Edit Lini Usaha</strong>
-                    <span>Atur unit usaha, layanan, dan gambar kartunya</span>
-                  </button>
-                  <button type="button" onClick={() => setTab('faqs')}>
-                    <strong>Kelola Tanya Jawab (AEO)</strong>
-                    <span>Tambah, ubah, atau hapus Q&amp;A di beranda</span>
-                  </button>
-                  <button type="button" onClick={() => setTab('contact')}>
-                    <strong>Atur Kontak Per Usaha</strong>
-                    <span>WhatsApp, Email, dan Telegram tiap lini usaha</span>
-                  </button>
-                  <button type="button" onClick={() => setTab('messages')}>
-                    <strong>Periksa Pesan ({messages.length})</strong>
-                    <span>Baca atau hapus pesan dari pengunjung</span>
+              <div className="admin-console__panel">
+                <div className="admin-table-head">
+                  <h2>Daftar Lini Usaha</h2>
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={() => {
+                      setTab('brands');
+                      addBusinessUnit();
+                    }}
+                  >
+                    <IconPlus />
+                    <span>Tambah Usaha</span>
                   </button>
                 </div>
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Usaha</th>
+                        <th>Kategori</th>
+                        <th>URL</th>
+                        <th>Layanan</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {siteConfig.brands.map((brand, idx) => (
+                        <tr key={brand.id}>
+                          <td>
+                            <div className="admin-table__brand">
+                              <img src={getBrandImage(brand)} alt="" />
+                              <div>
+                                <strong>{brand.name}</strong>
+                                <small>{brand.role}</small>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="admin-badge">{brand.category}</span>
+                          </td>
+                          <td>
+                            <code>{brand.path}</code>
+                          </td>
+                          <td>{brand.services.length} item</td>
+                          <td>
+                            <div className="admin-table__actions">
+                              <button
+                                type="button"
+                                className="admin-icon-btn"
+                                title="Detail"
+                                onClick={() => setDetail({ type: 'brand', brand, index: idx })}
+                              >
+                                <IconEye />
+                              </button>
+                              <button
+                                type="button"
+                                className="admin-icon-btn"
+                                title="Edit"
+                                onClick={() => {
+                                  setTab('brands');
+                                  setEditingBrandIdx(idx);
+                                }}
+                              >
+                                <IconEdit />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
+
+              <div className="admin-console__panel">
+                <div className="admin-table-head">
+                  <h2>Pesan Masuk Terbaru</h2>
+                  <button
+                    type="button"
+                    className="btn btn--outline btn--sm"
+                    onClick={() => setTab('messages')}
+                  >
+                    Lihat Semua
+                  </button>
+                </div>
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Pengirim</th>
+                        <th>Kontak</th>
+                        <th>Pesan</th>
+                        <th>Tanggal</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {messages.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="admin-table__empty">
+                            Belum ada pesan masuk.
+                          </td>
+                        </tr>
+                      )}
+                      {messages.slice(0, 5).map((m) => (
+                        <tr key={m.id}>
+                          <td>
+                            <strong>{m.name}</strong>
+                          </td>
+                          <td>{m.contact}</td>
+                          <td className="admin-table__truncate">{m.message}</td>
+                          <td>{new Date(m.createdAt).toLocaleDateString('id-ID')}</td>
+                          <td>
+                            <div className="admin-table__actions">
+                              <button
+                                type="button"
+                                className="admin-icon-btn"
+                                title="Lihat detail"
+                                onClick={() => setDetail({ type: 'message', message: m })}
+                              >
+                                <IconEye />
+                              </button>
+                              <button
+                                type="button"
+                                className="admin-icon-btn admin-icon-btn--danger"
+                                title="Hapus"
+                                onClick={() => deleteMessage(m.id)}
+                              >
+                                <IconTrash />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tab === 'brands' && (
+            <div className="admin-console__panel">
+              <div className="admin-table-head">
+                <h2>Tabel Lini Usaha ({siteConfig.brands.length})</h2>
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={addBusinessUnit}
+                >
+                  <IconPlus />
+                  <span>Tambah Lini Usaha</span>
+                </button>
+              </div>
+
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Unit Usaha</th>
+                      <th>Kategori</th>
+                      <th>Path</th>
+                      <th>Layanan</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {siteConfig.brands.map((brand, bIdx) => (
+                      <tr key={brand.id}>
+                        <td>
+                          <div className="admin-table__brand">
+                            <img src={getBrandImage(brand)} alt="" />
+                            <div>
+                              <strong>{brand.name}</strong>
+                              <small>{brand.role}</small>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="admin-badge">{brand.category}</span>
+                        </td>
+                        <td>
+                          <code>{brand.path}</code>
+                        </td>
+                        <td>{brand.services.length} layanan</td>
+                        <td>
+                          <div className="admin-table__actions">
+                            <button
+                              type="button"
+                              className="admin-icon-btn"
+                              title="Detail"
+                              onClick={() => setDetail({ type: 'brand', brand, index: bIdx })}
+                            >
+                              <IconEye />
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-icon-btn"
+                              title="Edit"
+                              onClick={() =>
+                                setEditingBrandIdx(editingBrandIdx === bIdx ? null : bIdx)
+                              }
+                            >
+                              <IconEdit />
+                            </button>
+                            {siteConfig.brands.length > 1 && (
+                              <button
+                                type="button"
+                                className="admin-icon-btn admin-icon-btn--danger"
+                                title="Hapus"
+                                onClick={async () => {
+                                  const next = {
+                                    ...siteConfig,
+                                    brands: siteConfig.brands.filter((_, i) => i !== bIdx),
+                                  };
+                                  setEditingBrandIdx(null);
+                                  await persistConfig(next, `${brand.name} dihapus.`);
+                                }}
+                              >
+                                <IconTrash />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {editingBrandIdx !== null && siteConfig.brands[editingBrandIdx] && (
+                <form className="admin-console__editor" onSubmit={handleSaveForm}>
+                  {(() => {
+                    const bIdx = editingBrandIdx;
+                    const brand = siteConfig.brands[bIdx];
+                    return (
+                      <>
+                        <div className="admin-table-head">
+                          <h3>Edit: {brand.name}</h3>
+                          <button
+                            type="button"
+                            className="admin-icon-btn"
+                            onClick={() => setEditingBrandIdx(null)}
+                          >
+                            <IconClose />
+                          </button>
+                        </div>
+
+                        <div className="admin-console__grid-2">
+                          <label>
+                            Nama Usaha
+                            <input
+                              value={brand.name}
+                              onChange={(e) => {
+                                const brands = siteConfig.brands.map((b, i) =>
+                                  i === bIdx ? { ...b, name: e.target.value } : b,
+                                );
+                                setSiteConfig({ ...siteConfig, brands });
+                              }}
+                            />
+                          </label>
+                          <label>
+                            URL Path
+                            <input
+                              value={brand.path}
+                              onChange={(e) => {
+                                const raw = e.target.value.startsWith('/')
+                                  ? e.target.value
+                                  : `/${e.target.value}`;
+                                const brands = siteConfig.brands.map((b, i) =>
+                                  i === bIdx ? { ...b, path: raw } : b,
+                                );
+                                setSiteConfig({ ...siteConfig, brands });
+                              }}
+                            />
+                          </label>
+                          <label>
+                            Kategori
+                            <input
+                              value={brand.category}
+                              onChange={(e) => {
+                                const brands = siteConfig.brands.map((b, i) =>
+                                  i === bIdx ? { ...b, category: e.target.value } : b,
+                                );
+                                setSiteConfig({ ...siteConfig, brands });
+                              }}
+                            />
+                          </label>
+                          <label>
+                            Peran / Subjudul
+                            <input
+                              value={brand.role}
+                              onChange={(e) => {
+                                const brands = siteConfig.brands.map((b, i) =>
+                                  i === bIdx ? { ...b, role: e.target.value } : b,
+                                );
+                                setSiteConfig({ ...siteConfig, brands });
+                              }}
+                            />
+                          </label>
+                        </div>
+
+                        <label>
+                          Headline Halaman
+                          <input
+                            value={brand.title}
+                            onChange={(e) => {
+                              const brands = siteConfig.brands.map((b, i) =>
+                                i === bIdx ? { ...b, title: e.target.value } : b,
+                              );
+                              setSiteConfig({ ...siteConfig, brands });
+                            }}
+                          />
+                        </label>
+
+                        <label>
+                          Gambar Kartu &amp; Visual (URL atau Unggah)
+                          <div className="admin-console__inline-inputs">
+                            <input
+                              value={brand.imageUrl ?? ''}
+                              onChange={(e) => {
+                                const brands = siteConfig.brands.map((b, i) =>
+                                  i === bIdx ? { ...b, imageUrl: e.target.value } : b,
+                                );
+                                setSiteConfig({ ...siteConfig, brands });
+                              }}
+                              placeholder="Kosongkan untuk pakai visual bawaan"
+                            />
+                            <label className="btn btn--outline btn--sm">
+                              {uploadingKey === `brand-${bIdx}`
+                                ? 'Mengunggah...'
+                                : 'Unggah Gambar'}
+                              <input
+                                type="file"
+                                accept="image/webp,image/png,image/jpeg,image/svg+xml"
+                                hidden
+                                disabled={uploadingKey === `brand-${bIdx}`}
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) handleBrandCardImage(bIdx, file);
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                          </div>
+                        </label>
+
+                        <label>
+                          Deskripsi Usaha
+                          <textarea
+                            rows={2}
+                            value={brand.intro}
+                            onChange={(e) => {
+                              const brands = siteConfig.brands.map((b, i) =>
+                                i === bIdx ? { ...b, intro: e.target.value } : b,
+                              );
+                              setSiteConfig({ ...siteConfig, brands });
+                            }}
+                          />
+                        </label>
+
+                        <div className="admin-table-head">
+                          <strong>Daftar Layanan ({brand.services.length})</strong>
+                          <button
+                            type="button"
+                            className="btn btn--outline btn--sm"
+                            onClick={() => {
+                              const brands = siteConfig.brands.map((b, i) =>
+                                i === bIdx
+                                  ? {
+                                      ...b,
+                                      services: [
+                                        ...b.services,
+                                        { title: 'Layanan Baru', desc: 'Deskripsi layanan.' },
+                                      ],
+                                    }
+                                  : b,
+                              );
+                              setSiteConfig({ ...siteConfig, brands });
+                            }}
+                          >
+                            <IconPlus />
+                            <span>Tambah Layanan</span>
+                          </button>
+                        </div>
+
+                        <div className="admin-console__services-edit">
+                          {brand.services.map((svc, sIdx) => (
+                            <div key={sIdx} className="admin-console__subcard">
+                              <label>
+                                Layanan 0{sIdx + 1}
+                                <input
+                                  value={svc.title}
+                                  onChange={(e) => {
+                                    const brands = siteConfig.brands.map((b, i) => {
+                                      if (i !== bIdx) return b;
+                                      const services = b.services.map((s, si) =>
+                                        si === sIdx ? { ...s, title: e.target.value } : s,
+                                      );
+                                      return { ...b, services };
+                                    });
+                                    setSiteConfig({ ...siteConfig, brands });
+                                  }}
+                                />
+                              </label>
+                              <label>
+                                Penjelasan
+                                <textarea
+                                  rows={2}
+                                  value={svc.desc}
+                                  onChange={(e) => {
+                                    const brands = siteConfig.brands.map((b, i) => {
+                                      if (i !== bIdx) return b;
+                                      const services = b.services.map((s, si) =>
+                                        si === sIdx ? { ...s, desc: e.target.value } : s,
+                                      );
+                                      return { ...b, services };
+                                    });
+                                    setSiteConfig({ ...siteConfig, brands });
+                                  }}
+                                />
+                              </label>
+                              {brand.services.length > 1 && (
+                                <button
+                                  type="button"
+                                  className="btn btn--outline btn--sm"
+                                  onClick={() => {
+                                    const brands = siteConfig.brands.map((b, i) =>
+                                      i === bIdx
+                                        ? {
+                                            ...b,
+                                            services: b.services.filter((_, si) => si !== sIdx),
+                                          }
+                                        : b,
+                                    );
+                                    setSiteConfig({ ...siteConfig, brands });
+                                  }}
+                                >
+                                  <IconTrash />
+                                  <span>Hapus</span>
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+
+                        <button className="btn btn--primary" type="submit" disabled={saving}>
+                          {saving ? 'Menyimpan...' : 'Simpan perubahan usaha'}
+                        </button>
+                      </>
+                    );
+                  })()}
+                </form>
+              )}
             </div>
           )}
 
@@ -765,7 +1255,7 @@ export default function AdminPage() {
                 />
               </label>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <div className="admin-table-head">
                 <h2 className="admin-console__section-title" style={{ border: 0, padding: 0 }}>
                   Tentang Kami &amp; Pilar ({siteConfig.about.pillars.length})
                 </h2>
@@ -785,7 +1275,8 @@ export default function AdminPage() {
                     })
                   }
                 >
-                  + Tambah Pilar
+                  <IconPlus />
+                  <span>Tambah Pilar</span>
                 </button>
               </div>
 
@@ -877,7 +1368,8 @@ export default function AdminPage() {
                           })
                         }
                       >
-                        Hapus Pilar
+                        <IconTrash />
+                        <span>Hapus Pilar</span>
                       </button>
                     )}
                   </div>
@@ -890,471 +1382,432 @@ export default function AdminPage() {
             </form>
           )}
 
-          {tab === 'brands' && (
-            <form className="admin-console__panel" onSubmit={handleSaveForm}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 12,
-                }}
-              >
-                <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                  Total {siteConfig.brands.length} lini usaha aktif
-                </span>
-                <button type="button" className="btn btn--outline btn--sm" onClick={addBusinessUnit}>
-                  + Tambah Lini Usaha
+          {tab === 'faqs' && (
+            <div className="admin-console__panel">
+              <div className="admin-table-head">
+                <h2>Tabel Tanya Jawab ({siteConfig.faqs.length})</h2>
+                <button type="button" className="btn btn--primary btn--sm" onClick={addFaqItem}>
+                  <IconPlus />
+                  <span>Tambah FAQ</span>
                 </button>
               </div>
 
-              {siteConfig.brands.map((brand, bIdx) => (
-                <fieldset key={brand.id} className="admin-console__fieldset">
-                  <legend>{brand.name}</legend>
-                  <div className="admin-console__grid-2">
-                    <label>
-                      Nama Usaha
-                      <input
-                        value={brand.name}
-                        onChange={(e) => {
-                          const brands = siteConfig.brands.map((b, i) =>
-                            i === bIdx ? { ...b, name: e.target.value } : b,
-                          );
-                          setSiteConfig({ ...siteConfig, brands });
-                        }}
-                      />
-                    </label>
-                    <label>
-                      URL Path (contoh: /layanan-baru)
-                      <input
-                        value={brand.path}
-                        onChange={(e) => {
-                          const raw = e.target.value.startsWith('/')
-                            ? e.target.value
-                            : `/${e.target.value}`;
-                          const brands = siteConfig.brands.map((b, i) =>
-                            i === bIdx ? { ...b, path: raw } : b,
-                          );
-                          setSiteConfig({ ...siteConfig, brands });
-                        }}
-                      />
-                    </label>
-                    <label>
-                      Kategori
-                      <input
-                        value={brand.category}
-                        onChange={(e) => {
-                          const brands = siteConfig.brands.map((b, i) =>
-                            i === bIdx ? { ...b, category: e.target.value } : b,
-                          );
-                          setSiteConfig({ ...siteConfig, brands });
-                        }}
-                      />
-                    </label>
-                    <label>
-                      Peran / Subjudul
-                      <input
-                        value={brand.role}
-                        onChange={(e) => {
-                          const brands = siteConfig.brands.map((b, i) =>
-                            i === bIdx ? { ...b, role: e.target.value } : b,
-                          );
-                          setSiteConfig({ ...siteConfig, brands });
-                        }}
-                      />
-                    </label>
-                  </div>
-
-                  <label>
-                    Headline Halaman
-                    <input
-                      value={brand.title}
-                      onChange={(e) => {
-                        const brands = siteConfig.brands.map((b, i) =>
-                          i === bIdx ? { ...b, title: e.target.value } : b,
-                        );
-                        setSiteConfig({ ...siteConfig, brands });
-                      }}
-                    />
-                  </label>
-
-                  <label>
-                    Gambar Kartu &amp; Visual (URL atau Unggah)
-                    <div className="admin-console__inline-inputs">
-                      <input
-                        value={brand.imageUrl ?? ''}
-                        onChange={(e) => {
-                          const brands = siteConfig.brands.map((b, i) =>
-                            i === bIdx ? { ...b, imageUrl: e.target.value } : b,
-                          );
-                          setSiteConfig({ ...siteConfig, brands });
-                        }}
-                        placeholder="Kosongkan untuk pakai visual bawaan"
-                      />
-                      <label className="btn btn--outline btn--sm" style={{ width: 'fit-content' }}>
-                        {uploadingKey === `brand-${bIdx}` ? 'Mengunggah...' : 'Unggah Gambar'}
-                        <input
-                          type="file"
-                          accept="image/webp,image/png,image/jpeg,image/svg+xml"
-                          hidden
-                          disabled={uploadingKey === `brand-${bIdx}`}
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) handleBrandCardImage(bIdx, file);
-                            e.target.value = '';
-                          }}
-                        />
-                      </label>
-                    </div>
-                  </label>
-
-                  <label>
-                    Deskripsi Usaha
-                    <textarea
-                      rows={2}
-                      value={brand.intro}
-                      onChange={(e) => {
-                        const brands = siteConfig.brands.map((b, i) =>
-                          i === bIdx ? { ...b, intro: e.target.value } : b,
-                        );
-                        setSiteConfig({ ...siteConfig, brands });
-                      }}
-                    />
-                  </label>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong style={{ fontSize: 13 }}>Layanan ({brand.services.length})</strong>
-                    <button
-                      type="button"
-                      className="btn btn--outline btn--sm"
-                      onClick={() => {
-                        const brands = siteConfig.brands.map((b, i) =>
-                          i === bIdx
-                            ? {
-                                ...b,
-                                services: [
-                                  ...b.services,
-                                  { title: 'Layanan Baru', desc: 'Deskripsi layanan.' },
-                                ],
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Pertanyaan</th>
+                      <th>Ringkasan Jawaban</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {siteConfig.faqs.map((faq, idx) => (
+                      <tr key={idx}>
+                        <td>{idx + 1}</td>
+                        <td>
+                          <strong>{faq.question}</strong>
+                        </td>
+                        <td className="admin-table__truncate">{faq.answer}</td>
+                        <td>
+                          <div className="admin-table__actions">
+                            <button
+                              type="button"
+                              className="admin-icon-btn"
+                              title="Detail"
+                              onClick={() => setDetail({ type: 'faq', faq, index: idx })}
+                            >
+                              <IconEye />
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-icon-btn"
+                              title="Edit"
+                              onClick={() =>
+                                setEditingFaqIdx(editingFaqIdx === idx ? null : idx)
                               }
-                            : b,
-                        );
-                        setSiteConfig({ ...siteConfig, brands });
-                      }}
-                    >
-                      + Tambah Layanan
-                    </button>
-                  </div>
+                            >
+                              <IconEdit />
+                            </button>
+                            {siteConfig.faqs.length > 1 && (
+                              <button
+                                type="button"
+                                className="admin-icon-btn admin-icon-btn--danger"
+                                title="Hapus"
+                                onClick={async () => {
+                                  const next = {
+                                    ...siteConfig,
+                                    faqs: siteConfig.faqs.filter((_, i) => i !== idx),
+                                  };
+                                  setEditingFaqIdx(null);
+                                  await persistConfig(next, 'FAQ dihapus.');
+                                }}
+                              >
+                                <IconTrash />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-                  <div className="admin-console__services-edit">
-                    {brand.services.map((svc, sIdx) => (
-                      <div key={sIdx} className="admin-console__subcard">
-                        <label>
-                          Layanan 0{sIdx + 1}
-                          <input
-                            value={svc.title}
-                            onChange={(e) => {
-                              const brands = siteConfig.brands.map((b, i) => {
-                                if (i !== bIdx) return b;
-                                const services = b.services.map((s, si) =>
-                                  si === sIdx ? { ...s, title: e.target.value } : s,
-                                );
-                                return { ...b, services };
-                              });
-                              setSiteConfig({ ...siteConfig, brands });
-                            }}
-                          />
-                        </label>
-                        <label>
-                          Penjelasan
-                          <textarea
-                            rows={2}
-                            value={svc.desc}
-                            onChange={(e) => {
-                              const brands = siteConfig.brands.map((b, i) => {
-                                if (i !== bIdx) return b;
-                                const services = b.services.map((s, si) =>
-                                  si === sIdx ? { ...s, desc: e.target.value } : s,
-                                );
-                                return { ...b, services };
-                              });
-                              setSiteConfig({ ...siteConfig, brands });
-                            }}
-                          />
-                        </label>
-                        {brand.services.length > 1 && (
+              {editingFaqIdx !== null && siteConfig.faqs[editingFaqIdx] && (
+                <form className="admin-console__editor" onSubmit={handleSaveForm}>
+                  {(() => {
+                    const idx = editingFaqIdx;
+                    const faq = siteConfig.faqs[idx];
+                    return (
+                      <>
+                        <div className="admin-table-head">
+                          <h3>Edit FAQ 0{idx + 1}</h3>
                           <button
                             type="button"
-                            className="btn btn--outline btn--sm"
-                            onClick={() => {
-                              const brands = siteConfig.brands.map((b, i) =>
-                                i === bIdx
-                                  ? { ...b, services: b.services.filter((_, si) => si !== sIdx) }
-                                  : b,
-                              );
-                              setSiteConfig({ ...siteConfig, brands });
-                            }}
+                            className="admin-icon-btn"
+                            onClick={() => setEditingFaqIdx(null)}
                           >
-                            Hapus Layanan
+                            <IconClose />
                           </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {siteConfig.brands.length > 1 && (
-                    <button
-                      type="button"
-                      className="btn btn--outline btn--sm"
-                      style={{ width: 'fit-content' }}
-                      onClick={() =>
-                        setSiteConfig({
-                          ...siteConfig,
-                          brands: siteConfig.brands.filter((_, i) => i !== bIdx),
-                        })
-                      }
-                    >
-                      Hapus lini usaha ini
-                    </button>
-                  )}
-                </fieldset>
-              ))}
-
-              <button className="btn btn--primary" type="submit" disabled={saving}>
-                {saving ? 'Menyimpan...' : 'Simpan semua lini usaha'}
-              </button>
-            </form>
-          )}
-
-          {tab === 'faqs' && (
-            <form className="admin-console__panel" onSubmit={handleSaveForm}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                  Total {siteConfig.faqs.length} tanya jawab (AEO)
-                </span>
-                <button
-                  type="button"
-                  className="btn btn--outline btn--sm"
-                  onClick={() =>
-                    setSiteConfig({
-                      ...siteConfig,
-                      faqs: [
-                        ...siteConfig.faqs,
-                        { question: 'Pertanyaan baru?', answer: 'Jawaban singkat dan jelas.' },
-                      ],
-                    })
-                  }
-                >
-                  + Tambah Tanya Jawab
-                </button>
-              </div>
-
-              {siteConfig.faqs.map((faq, idx) => (
-                <fieldset key={idx} className="admin-console__fieldset">
-                  <legend>FAQ 0{idx + 1}</legend>
-                  <label>
-                    Pertanyaan
-                    <input
-                      value={faq.question}
-                      onChange={(e) => {
-                        const faqs = siteConfig.faqs.map((f, i) =>
-                          i === idx ? { ...f, question: e.target.value } : f,
-                        );
-                        setSiteConfig({ ...siteConfig, faqs });
-                      }}
-                    />
-                  </label>
-                  <label>
-                    Jawaban
-                    <textarea
-                      rows={3}
-                      value={faq.answer}
-                      onChange={(e) => {
-                        const faqs = siteConfig.faqs.map((f, i) =>
-                          i === idx ? { ...f, answer: e.target.value } : f,
-                        );
-                        setSiteConfig({ ...siteConfig, faqs });
-                      }}
-                    />
-                  </label>
-                  {siteConfig.faqs.length > 1 && (
-                    <button
-                      type="button"
-                      className="btn btn--outline btn--sm"
-                      style={{ width: 'fit-content' }}
-                      onClick={() =>
-                        setSiteConfig({
-                          ...siteConfig,
-                          faqs: siteConfig.faqs.filter((_, i) => i !== idx),
-                        })
-                      }
-                    >
-                      Hapus FAQ ini
-                    </button>
-                  )}
-                </fieldset>
-              ))}
-
-              <button className="btn btn--primary" type="submit" disabled={saving}>
-                {saving ? 'Menyimpan...' : 'Simpan tanya jawab'}
-              </button>
-            </form>
+                        </div>
+                        <label>
+                          Pertanyaan
+                          <input
+                            value={faq.question}
+                            onChange={(e) => {
+                              const faqs = siteConfig.faqs.map((f, i) =>
+                                i === idx ? { ...f, question: e.target.value } : f,
+                              );
+                              setSiteConfig({ ...siteConfig, faqs });
+                            }}
+                          />
+                        </label>
+                        <label>
+                          Jawaban
+                          <textarea
+                            rows={3}
+                            value={faq.answer}
+                            onChange={(e) => {
+                              const faqs = siteConfig.faqs.map((f, i) =>
+                                i === idx ? { ...f, answer: e.target.value } : f,
+                              );
+                              setSiteConfig({ ...siteConfig, faqs });
+                            }}
+                          />
+                        </label>
+                        <button className="btn btn--primary" type="submit" disabled={saving}>
+                          {saving ? 'Menyimpan...' : 'Simpan FAQ'}
+                        </button>
+                      </>
+                    );
+                  })()}
+                </form>
+              )}
+            </div>
           )}
 
           {tab === 'media' && (
             <form className="admin-console__panel" onSubmit={handleSaveForm}>
-              <div className="admin-console__media-grid">
-                {MEDIA_SLOTS.map((slot) => (
-                  <article key={slot.key} className="admin-media-card">
-                    <div className="admin-media-card__preview">
-                      <img src={siteConfig.media[slot.key]} alt={slot.label} />
-                    </div>
-                    <div className="admin-media-card__info">
-                      <strong>{slot.label}</strong>
-                      <small>{slot.hint}</small>
-                      <input
-                        value={siteConfig.media[slot.key]}
-                        onChange={(e) =>
-                          setSiteConfig({
-                            ...siteConfig,
-                            media: { ...siteConfig.media, [slot.key]: e.target.value },
-                          })
-                        }
-                      />
-                      <div className="admin-media-card__actions">
-                        <label className="btn btn--outline btn--sm admin-media-card__upload">
-                          {uploadingKey === slot.key ? 'Mengunggah...' : 'Unggah Gambar'}
-                          <input
-                            type="file"
-                            accept="image/webp,image/png,image/jpeg,image/svg+xml"
-                            hidden
-                            disabled={uploadingKey === slot.key}
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) handleMediaFile(slot.key, file);
-                              e.target.value = '';
-                            }}
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          className="btn btn--outline btn--sm"
-                          onClick={() =>
-                            setSiteConfig({
-                              ...siteConfig,
-                              media: {
-                                ...siteConfig.media,
-                                [slot.key]: defaultSiteConfig.media[slot.key],
-                              },
-                            })
-                          }
-                        >
-                          Default
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+              <div className="admin-table-head">
+                <h2>Tabel Slot Media Utama</h2>
+                <button className="btn btn--primary btn--sm" type="submit" disabled={saving}>
+                  {saving ? 'Menyimpan...' : 'Simpan URL'}
+                </button>
               </div>
 
-              <button className="btn btn--primary" type="submit" disabled={saving}>
-                {saving ? 'Menyimpan...' : 'Simpan URL gambar'}
-              </button>
-
-              {mediaList.length > 0 && (
-                <fieldset className="admin-console__fieldset">
-                  <legend>Galeri Media Tersimpan ({mediaList.length})</legend>
-                  <div className="admin-console__media-grid">
-                    {mediaList.map((item) => (
-                      <div key={item.id} className="admin-media-card">
-                        <div className="admin-media-card__preview">
-                          <img src={item.url} alt="" />
-                        </div>
-                        <div className="admin-media-card__info">
-                          <strong>{item.url}</strong>
-                          <small>
-                            {item.mimeType} · {Math.round(item.bytes / 1024)} KB
-                          </small>
-                          <div className="admin-media-card__actions">
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Preview</th>
+                      <th>Slot &amp; Kegunaan</th>
+                      <th>URL Aktif</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {MEDIA_SLOTS.map((slot) => (
+                      <tr key={slot.key}>
+                        <td>
+                          <img
+                            className="admin-table__thumb"
+                            src={siteConfig.media[slot.key]}
+                            alt={slot.label}
+                          />
+                        </td>
+                        <td>
+                          <strong>{slot.label}</strong>
+                          <br />
+                          <small>{slot.hint}</small>
+                        </td>
+                        <td>
+                          <input
+                            value={siteConfig.media[slot.key]}
+                            onChange={(e) =>
+                              setSiteConfig({
+                                ...siteConfig,
+                                media: { ...siteConfig.media, [slot.key]: e.target.value },
+                              })
+                            }
+                          />
+                        </td>
+                        <td>
+                          <div className="admin-table__actions">
+                            <button
+                              type="button"
+                              className="admin-icon-btn"
+                              title="Detail"
+                              onClick={() =>
+                                setDetail({
+                                  type: 'media',
+                                  title: slot.label,
+                                  url: siteConfig.media[slot.key],
+                                  meta: slot.hint,
+                                })
+                              }
+                            >
+                              <IconEye />
+                            </button>
+                            <label className="btn btn--outline btn--sm">
+                              {uploadingKey === slot.key ? '...' : 'Unggah'}
+                              <input
+                                type="file"
+                                accept="image/webp,image/png,image/jpeg,image/svg+xml"
+                                hidden
+                                disabled={uploadingKey === slot.key}
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) handleMediaFile(slot.key, file);
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
                             <button
                               type="button"
                               className="btn btn--outline btn--sm"
-                              onClick={() => deleteUploadedMedia(item.id)}
+                              onClick={() =>
+                                setSiteConfig({
+                                  ...siteConfig,
+                                  media: {
+                                    ...siteConfig.media,
+                                    [slot.key]: defaultSiteConfig.media[slot.key],
+                                  },
+                                })
+                              }
                             >
-                              Hapus dari DB
+                              Reset
                             </button>
                           </div>
-                        </div>
-                      </div>
+                        </td>
+                      </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {mediaList.length > 0 && (
+                <>
+                  <h3 className="admin-console__section-title">
+                    Galeri Media Tersimpan di MySQL ({mediaList.length})
+                  </h3>
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Preview</th>
+                          <th>URL</th>
+                          <th>Tipe</th>
+                          <th>Ukuran</th>
+                          <th>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {mediaList.map((item) => (
+                          <tr key={item.id}>
+                            <td>
+                              <img className="admin-table__thumb" src={item.url} alt="" />
+                            </td>
+                            <td>
+                              <code>{item.url}</code>
+                            </td>
+                            <td>{item.mimeType}</td>
+                            <td>{Math.round(item.bytes / 1024)} KB</td>
+                            <td>
+                              <div className="admin-table__actions">
+                                <button
+                                  type="button"
+                                  className="admin-icon-btn"
+                                  title="Detail"
+                                  onClick={() =>
+                                    setDetail({
+                                      type: 'media',
+                                      title: item.id,
+                                      url: item.url,
+                                      meta: `${item.mimeType} · ${Math.round(item.bytes / 1024)} KB`,
+                                    })
+                                  }
+                                >
+                                  <IconEye />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="admin-icon-btn admin-icon-btn--danger"
+                                  title="Hapus"
+                                  onClick={() => deleteUploadedMedia(item.id)}
+                                >
+                                  <IconTrash />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                </fieldset>
+                </>
               )}
             </form>
           )}
 
           {tab === 'messages' && (
             <div className="admin-console__panel">
-              <div className="admin-console__search">
-                <input
-                  type="search"
-                  placeholder="Cari nama, kontak, atau isi pesan..."
-                  value={searchMsg}
-                  onChange={(e) => setSearchMsg(e.target.value)}
-                />
+              <div className="admin-table-head">
+                <h2>Tabel Pesan Masuk ({filteredMessages.length})</h2>
+                <div className="admin-console__search">
+                  <input
+                    type="search"
+                    placeholder="Cari nama, kontak, atau isi..."
+                    value={searchMsg}
+                    onChange={(e) => setSearchMsg(e.target.value)}
+                  />
+                </div>
               </div>
 
-              <div className="admin-console__messages">
-                {filteredMessages.length === 0 && (
-                  <p className="admin-console__empty">Tidak ada pesan masuk yang cocok.</p>
-                )}
-                {filteredMessages.map((m) => (
-                  <article key={m.id} className="admin-msg-card">
-                    <div className="admin-msg-card__top">
-                      <div>
-                        <strong>{m.name}</strong>
-                        <small>
-                          {m.contact} · {new Date(m.createdAt).toLocaleString('id-ID')}
-                        </small>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn btn--outline btn--sm"
-                        onClick={() => deleteMessage(m.id)}
-                      >
-                        Hapus
-                      </button>
-                    </div>
-                    <p>{m.message}</p>
-                  </article>
-                ))}
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Pengirim</th>
+                      <th>Kontak</th>
+                      <th>Pesan</th>
+                      <th>Waktu</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredMessages.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="admin-table__empty">
+                          Tidak ada pesan masuk.
+                        </td>
+                      </tr>
+                    )}
+                    {filteredMessages.map((m) => (
+                      <tr key={m.id}>
+                        <td>
+                          <strong>{m.name}</strong>
+                        </td>
+                        <td>{m.contact}</td>
+                        <td className="admin-table__truncate">{m.message}</td>
+                        <td>{new Date(m.createdAt).toLocaleString('id-ID')}</td>
+                        <td>
+                          <div className="admin-table__actions">
+                            <button
+                              type="button"
+                              className="admin-icon-btn"
+                              title="Detail pesan"
+                              onClick={() => setDetail({ type: 'message', message: m })}
+                            >
+                              <IconEye />
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-icon-btn admin-icon-btn--danger"
+                              title="Hapus pesan"
+                              onClick={() => deleteMessage(m.id)}
+                            >
+                              <IconTrash />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
 
           {tab === 'security' && (
             <div style={{ display: 'grid', gap: 20 }}>
-              <form className="admin-console__panel" onSubmit={updatePassword}>
-                <h2 className="admin-console__section-title">Ubah Kata Sandi (@{adminUser})</h2>
-                <label>
-                  Kata sandi baru
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimal 6 karakter"
-                  />
-                </label>
-                <button className="btn btn--primary" type="submit">
-                  Perbarui kata sandi
-                </button>
-              </form>
+              <div className="admin-console__panel">
+                <h2 className="admin-console__section-title">Tabel Akun Admin ({users.length})</h2>
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {users.map((u) => (
+                        <tr key={u.username}>
+                          <td>
+                            <strong>@{u.username}</strong>
+                          </td>
+                          <td>Administrator</td>
+                          <td>
+                            <span className="admin-badge">
+                              {u.username === adminUser ? 'Aktif (Login)' : 'Terdaftar'}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="admin-table__actions">
+                              {u.username !== adminUser && users.length > 1 && (
+                                <button
+                                  type="button"
+                                  className="admin-icon-btn admin-icon-btn--danger"
+                                  title="Hapus akun"
+                                  onClick={() => deleteAdminUser(u.username)}
+                                >
+                                  <IconTrash />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
-              <form className="admin-console__panel" onSubmit={createAdminUser}>
-                <h2 className="admin-console__section-title">Tambah Akun Admin</h2>
-                <div className="admin-console__grid-2">
+              <div className="admin-console__grid-2">
+                <form className="admin-console__panel" onSubmit={updatePassword}>
+                  <h2 className="admin-console__section-title">Ubah Sandi (@{adminUser})</h2>
+                  <label>
+                    Kata sandi baru
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Minimal 6 karakter"
+                    />
+                  </label>
+                  <button className="btn btn--primary" type="submit">
+                    Perbarui sandi
+                  </button>
+                </form>
+
+                <form className="admin-console__panel" onSubmit={createAdminUser}>
+                  <h2 className="admin-console__section-title">Tambah Akun Admin</h2>
                   <label>
                     Username baru
                     <input
@@ -1376,40 +1829,149 @@ export default function AdminPage() {
                       placeholder="Minimal 6 karakter"
                     />
                   </label>
-                </div>
-                <button className="btn btn--primary" type="submit">
-                  + Tambah Admin
-                </button>
-              </form>
-
-              <div className="admin-console__panel">
-                <h2 className="admin-console__section-title">Daftar Akun Admin ({users.length})</h2>
-                <div className="admin-console__messages">
-                  {users.map((u) => (
-                    <article key={u.username} className="admin-msg-card">
-                      <div className="admin-msg-card__top" style={{ marginBottom: 0 }}>
-                        <div>
-                          <strong>@{u.username}</strong>
-                          <small>{u.username === adminUser ? 'Sedang login' : 'Admin'}</small>
-                        </div>
-                        {u.username !== adminUser && users.length > 1 && (
-                          <button
-                            type="button"
-                            className="btn btn--outline btn--sm"
-                            onClick={() => deleteAdminUser(u.username)}
-                          >
-                            Hapus
-                          </button>
-                        )}
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                  <button className="btn btn--primary" type="submit">
+                    <IconPlus />
+                    <span>Tambah Admin</span>
+                  </button>
+                </form>
               </div>
             </div>
           )}
         </section>
       </div>
+
+      {detail && (
+        <div
+          className="admin-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setDetail(null)}
+        >
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal__head">
+              <h3>
+                {detail.type === 'brand' && `Detail: ${detail.brand.name}`}
+                {detail.type === 'faq' && `Detail FAQ #${detail.index + 1}`}
+                {detail.type === 'message' && `Pesan dari ${detail.message.name}`}
+                {detail.type === 'media' && `Detail Media: ${detail.title}`}
+              </h3>
+              <button type="button" className="admin-icon-btn" onClick={() => setDetail(null)}>
+                <IconClose />
+              </button>
+            </div>
+
+            {detail.type === 'brand' && (
+              <div className="admin-modal__body">
+                <div className="admin-modal__preview">
+                  <img src={getBrandImage(detail.brand)} alt={detail.brand.name} />
+                </div>
+                <p>
+                  <strong>Path:</strong> <code>{detail.brand.path}</code> ·{' '}
+                  <strong>Kategori:</strong> {detail.brand.category}
+                </p>
+                <p>
+                  <strong>Peran:</strong> {detail.brand.role}
+                </p>
+                <p>
+                  <strong>Headline:</strong> {detail.brand.title}
+                </p>
+                <p>{detail.brand.intro}</p>
+                <div>
+                  <strong>Layanan ({detail.brand.services.length}):</strong>
+                  <ul>
+                    {detail.brand.services.map((s) => (
+                      <li key={s.title}>
+                        <strong>{s.title}</strong> — {s.desc}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="admin-table__actions">
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={() => {
+                      const idx = detail.index;
+                      setDetail(null);
+                      setTab('brands');
+                      setEditingBrandIdx(idx);
+                    }}
+                  >
+                    <IconEdit />
+                    <span>Edit Lini Usaha</span>
+                  </button>
+                  <Link to={detail.brand.path} className="btn btn--outline btn--sm">
+                    <IconExternal />
+                    <span>Buka Halaman</span>
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {detail.type === 'faq' && (
+              <div className="admin-modal__body">
+                <p>
+                  <strong>Pertanyaan:</strong> {detail.faq.question}
+                </p>
+                <p>
+                  <strong>Jawaban:</strong> {detail.faq.answer}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={() => {
+                    const idx = detail.index;
+                    setDetail(null);
+                    setTab('faqs');
+                    setEditingFaqIdx(idx);
+                  }}
+                >
+                  <IconEdit />
+                  <span>Edit FAQ</span>
+                </button>
+              </div>
+            )}
+
+            {detail.type === 'message' && (
+              <div className="admin-modal__body">
+                <p>
+                  <strong>Pengirim:</strong> {detail.message.name}
+                </p>
+                <p>
+                  <strong>Kontak:</strong> {detail.message.contact}
+                </p>
+                <p>
+                  <strong>Waktu:</strong>{' '}
+                  {new Date(detail.message.createdAt).toLocaleString('id-ID')}
+                </p>
+                <div className="admin-modal__quote">{detail.message.message}</div>
+                <div className="admin-table__actions">
+                  <button
+                    type="button"
+                    className="btn btn--outline btn--sm"
+                    onClick={() => deleteMessage(detail.message.id)}
+                  >
+                    <IconTrash />
+                    <span>Hapus Pesan</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {detail.type === 'media' && (
+              <div className="admin-modal__body">
+                <div className="admin-modal__preview">
+                  <img src={detail.url} alt={detail.title} />
+                </div>
+                <p>
+                  <strong>URL:</strong> <code>{detail.url}</code>
+                </p>
+                <p>{detail.meta}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

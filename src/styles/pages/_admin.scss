@@ -201,6 +201,9 @@
   }
 
   &__nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     text-align: left;
     padding: 10px 14px;
     border-radius: $radius-sm;
@@ -451,6 +454,13 @@
   padding: 20px;
   border-radius: 14px;
 
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-secondary);
+  }
+
   span {
     display: block;
     font-size: 11px;
@@ -471,6 +481,230 @@
   small {
     font-size: 12px;
     color: var(--text-secondary);
+  }
+}
+
+// Standard Admin Data Table + Action Icons + Detail Modal
+.admin-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  h2,
+  h3 {
+    font-size: 18px;
+  }
+}
+
+.admin-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-paper);
+  border-radius: 12px;
+  background: var(--surface-paper);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+
+  th,
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-paper);
+    vertical-align: middle;
+  }
+
+  th {
+    font-family: $font-display;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    background: var(--surface-layer);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover {
+    background: rgba(255, 255, 255, 0.72);
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    img {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: $pine-950;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+  }
+
+  &__thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: contain;
+    background: $pine-950;
+    padding: 4px;
+  }
+
+  &__truncate {
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__empty {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 28px !important;
+  }
+}
+
+.admin-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: $radius-pill;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-card);
+  border: 1px solid var(--border-paper);
+  white-space: nowrap;
+}
+
+.admin-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-card);
+  border: 1px solid var(--border-paper);
+  color: var(--text-primary);
+
+  &:hover {
+    border-color: $pine-950;
+    background: #ffffff;
+  }
+
+  &--danger {
+    color: var(--status-danger);
+
+    &:hover {
+      border-color: var(--status-danger);
+      background: #fdf0ee;
+    }
+  }
+}
+
+.admin-console__editor {
+  margin-top: 8px;
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--surface-paper);
+  border: 1px solid var(--border-strong);
+  display: grid;
+  gap: 16px;
+}
+
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(17, 33, 29, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.admin-modal {
+  width: min(560px, 100%);
+  max-height: 86svh;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-paper);
+  box-shadow: var(--shadow-paper-lg);
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-paper);
+
+    h3 {
+      font-size: 20px;
+    }
+  }
+
+  &__body {
+    display: grid;
+    gap: 12px;
+    font-size: 14px;
+
+    ul {
+      margin: 6px 0 0 18px;
+      display: grid;
+      gap: 6px;
+    }
+  }
+
+  &__preview {
+    height: 150px;
+    border-radius: 12px;
+    background: $pine-950;
+    display: grid;
+    place-items: center;
+    padding: 14px;
+
+    img {
+      max-height: 120px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__quote {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--surface-paper);
+    border: 1px solid var(--border-paper);
+    white-space: pre-wrap;
+    line-height: 1.6;
   }
 }
 
