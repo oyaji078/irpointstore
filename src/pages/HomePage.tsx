@@ -20,7 +20,7 @@ const BIRDS = [1, 2, 3, 4] as const;
 
 export function HomePage() {
   const { siteConfig } = useContact();
-  const { hero, about, brands, media } = siteConfig;
+  const { hero, about, brands, faqs, media } = siteConfig;
 
   useDocumentMeta({
     title: 'IRPoint Store — Ekosistem Digital, Perangkat, Kuota & Studio Teknologi',
@@ -219,59 +219,32 @@ export function HomePage() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>
-                    <strong>IRPoint Store</strong>
-                  </td>
-                  <td>Perangkat keras &amp; kerja</td>
-                  <td>Laptop pilihan, aksesori kerja, konsultasi perangkat</td>
-                  <td>Konsultasi spesifikasi &amp; pemesanan langsung</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Sikuota</strong>
-                  </td>
-                  <td>Kebutuhan kuota digital</td>
-                  <td>Kuota internet, pembayaran QRIS, pesan via chat</td>
-                  <td>Pilih paket, bayar QRIS, proses via chat</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>IRPoint Works</strong>
-                  </td>
-                  <td>Studio teknologi &amp; sistem</td>
-                  <td>Website &amp; sistem, otomasi bisnis, integrasi API/bot</td>
-                  <td>Diskusi kebutuhan, perancangan, implementasi</td>
-                </tr>
+                {brands.map((brand) => (
+                  <tr key={brand.id}>
+                    <td>
+                      <strong>{brand.name}</strong>
+                    </td>
+                    <td>{brand.category}</td>
+                    <td>{brand.services.map((s) => s.title).join(', ')}</td>
+                    <td>{brand.role}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
 
           <div className="aeo-section__faq-grid">
-            <article className="aeo-section__faq-item" data-reveal="flip" data-reveal-delay="1">
-              <h3>Apa saja layanan dalam ekosistem IRPoint Store?</h3>
-              <p>
-                IRPoint Store menaungi tiga unit usaha: IRPoint Store untuk laptop dan aksesori kerja
-                terkurasi, Sikuota untuk layanan kuota internet berbasis QRIS dan chat, serta
-                IRPoint Works untuk pengembangan website, integrasi sistem, dan otomasi bisnis.
-              </p>
-            </article>
-            <article className="aeo-section__faq-item" data-reveal="flip" data-reveal-delay="2">
-              <h3>Bagaimana cara memesan layanan kuota di Sikuota?</h3>
-              <p>
-                Pemesanan di Sikuota cukup dilakukan dalam tiga langkah: pilih paket kuota internet
-                melalui chat, lakukan pembayaran dengan QRIS sesuai nominal tagihan, lalu tunggu
-                konfirmasi pemrosesan pesanan secara otomatis.
-              </p>
-            </article>
-            <article className="aeo-section__faq-item" data-reveal="flip" data-reveal-delay="3">
-              <h3>Apakah IRPoint Works menerima pembuatan website dan otomasi?</h3>
-              <p>
-                Ya. IRPoint Works merancang website company profile, aplikasi web khusus, bot
-                layanan, integrasi API, serta otomasi alur kerja bisnis yang terhubung dengan
-                kebutuhan operasional Anda.
-              </p>
-            </article>
+            {faqs.map((faq, idx) => (
+              <article
+                key={faq.question + idx}
+                className="aeo-section__faq-item"
+                data-reveal="flip"
+                data-reveal-delay={String((idx % 3) + 1)}
+              >
+                <h3>{faq.question}</h3>
+                <p>{faq.answer}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>

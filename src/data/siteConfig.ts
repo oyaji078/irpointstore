@@ -1,4 +1,4 @@
-import { brands as defaultBrands, type Brand, type BrandId } from './brands';
+import { brands as defaultBrands, type Brand } from './brands';
 
 export interface ContactInfo {
   whatsapp: string;
@@ -30,6 +30,11 @@ export interface AboutContent {
   pillars: AboutPillar[];
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface MediaConfig {
   mascotUrl: string;
   storeImageUrl: string;
@@ -44,6 +49,7 @@ export interface SiteConfig {
   hero: HeroContent;
   about: AboutContent;
   brands: Brand[];
+  faqs: FaqItem[];
   media: MediaConfig;
 }
 
@@ -87,6 +93,23 @@ export const defaultSiteConfig: SiteConfig = {
     ],
   },
   brands: defaultBrands,
+  faqs: [
+    {
+      question: 'Apa saja layanan dalam ekosistem IRPoint Store?',
+      answer:
+        'IRPoint Store menaungi tiga unit usaha: IRPoint Store untuk laptop dan aksesori kerja terkurasi, Sikuota untuk layanan kuota internet berbasis QRIS dan chat, serta IRPoint Works untuk pengembangan website, integrasi sistem, dan otomasi bisnis.',
+    },
+    {
+      question: 'Bagaimana cara memesan layanan kuota di Sikuota?',
+      answer:
+        'Pemesanan di Sikuota cukup dilakukan dalam tiga langkah: pilih paket kuota internet melalui chat, lakukan pembayaran dengan QRIS sesuai nominal tagihan, lalu tunggu konfirmasi pemrosesan pesanan secara otomatis.',
+    },
+    {
+      question: 'Apakah IRPoint Works menerima pembuatan website dan otomasi?',
+      answer:
+        'Ya. IRPoint Works merancang website company profile, aplikasi web khusus, bot layanan, integrasi API, serta otomasi alur kerja bisnis yang terhubung dengan kebutuhan operasional Anda.',
+    },
+  ],
   media: {
     mascotUrl: '/assets/maskotir.webp',
     storeImageUrl: '/assets/maskotir.webp',

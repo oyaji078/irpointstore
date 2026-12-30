@@ -12,7 +12,27 @@ interface MessageItem {
   createdAt: string;
 }
 
-type TabKey = 'overview' | 'contact' | 'home' | 'brands' | 'media' | 'messages' | 'security';
+interface MediaItem {
+  id: string;
+  mimeType: string;
+  bytes: number;
+  url: string;
+}
+
+interface AdminUserItem {
+  username: string;
+  createdAt: string;
+}
+
+type TabKey =
+  | 'overview'
+  | 'contact'
+  | 'home'
+  | 'brands'
+  | 'faqs'
+  | 'media'
+  | 'messages'
+  | 'security';
 
 const MEDIA_SLOTS: Array<{ key: keyof MediaConfig; label: string; hint: string }> = [
   { key: 'mascotUrl', label: 'Maskot Hero Utama', hint: 'Ditampilkan di tengah matahari beranda' },
@@ -37,9 +57,13 @@ export default function AdminPage() {
     () => sessionStorage.getItem('irpoint_user') || 'admin',
   );
   const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [mediaList, setMediaList] = useState<MediaItem[]>([]);
+  const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [tab, setTab] = useState<TabKey>('overview');
   const [searchMsg, setSearchMsg] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [newUsername, setNewUsername] = useState('');
+  const [newUserPass, setNewUserPass] = useState('');
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
@@ -48,25 +72,24 @@ export default function AdminPage() {
     if (!token) return;
 
     const controller = new AbortController();
+    const headers = { Authorization: `Bearer ${token}` };
 
-    async function loadMessages() {
+    async function loadAdminData() {
       try {
-        const res = await fetch('/api/admin/messages', {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
-        });
-        if (!res.ok) {
-          setMessages([]);
-          return;
-        }
-        const items = (await res.json()) as MessageItem[];
-        setMessages(items);
+        const [msgRes, mediaRes, userRes] = await Promise.all([
+          fetch('/api/admin/messages', { headers, signal: controller.signal }),
+          fetch('/api/admin/media', { headers, signal: controller.signal }),
+          fetch('/api/admin/users', { headers, signal: controller.signal }),
+        ]);
+        if (msgRes.ok) setMessages((await msgRes.json()) as MessageItem[]);
+        if (mediaRes.ok) setMediaList((await mediaRes.json()) as MediaItem[]);
+        if (userRes.ok) setUsers((await userRes.json()) as AdminUserItem[]);
       } catch {
         setStatus('API tidak tersedia. Pastikan server Node.js berjalan.');
       }
     }
 
-    loadMessages();
+    loadAdminData();
 
     return () => {
       controller.abort();
@@ -114,10 +137,15 @@ export default function AdminPage() {
     sessionStorage.removeItem('irpoint_user');
     setToken('');
     setMessages([]);
+    setMediaList([]);
+    setUsers([]);
     setStatus('Sesi admin diakhiri.');
   };
 
-  const persistConfig = async (nextConfig: SiteConfig, message = 'Perubahan tersimpan ke database.') => {
+  const persistConfig = async (
+    nextConfig: SiteConfig,
+    message = 'Perubahan tersimpan ke database.',
+  ) => {
     setSaving(true);
     setStatus('');
     try {
@@ -134,11 +162,7 @@ export default function AdminPage() {
       setSiteConfig((prev) => ({
         contact: updated.contact ?? prev.contact,
         brandContacts: updated.brandContacts
-          ? {
-              store: updated.brandContacts.store ?? prev.brandContacts.store,
-              sikuota: updated.brandContacts.sikuota ?? prev.brandContacts.sikuota,
-              works: updated.brandContacts.works ?? prev.brandContacts.works,
-            }
+          ? { ...prev.brandContacts, ...updated.brandContacts }
           : prev.brandContacts,
         hero: updated.hero ? { ...prev.hero, ...updated.hero } : prev.hero,
         about: updated.about ? { ...prev.about, ...updated.about } : prev.about,
@@ -146,6 +170,7 @@ export default function AdminPage() {
           Array.isArray(updated.brands) && updated.brands.length > 0
             ? updated.brands
             : prev.brands,
+        faqs: Array.isArray(updated.faqs) && updated.faqs.length > 0 ? updated.faqs : prev.faqs,
         media: updated.media ? { ...prev.media, ...updated.media } : prev.media,
       }));
       setStatus(message);
@@ -161,6 +186,31 @@ export default function AdminPage() {
     await persistConfig(siteConfig);
   };
 
+  const uploadFileToDb = async (file: File): Promise<{ id: string; url: string }> => {
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(new Error('Read error'));
+      reader.readAsDataURL(file);
+    });
+
+    const res = await fetch('/api/admin/media', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ mimeType: file.type, base64 }),
+    });
+    if (!res.ok) throw new Error();
+    const created = (await res.json()) as { id: string; url: string };
+    setMediaList((prev) => [
+      { id: created.id, mimeType: file.type, bytes: file.size, url: created.url },
+      ...prev,
+    ]);
+    return created;
+  };
+
   const handleMediaFile = async (key: keyof MediaConfig, file: File) => {
     if (file.size > 2 * 1024 * 1024) {
       setStatus('Ukuran file maksimal 2 MB.');
@@ -169,30 +219,14 @@ export default function AdminPage() {
     setUploadingKey(key);
     setStatus('');
     try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result ?? ''));
-        reader.onerror = () => reject(new Error('Read error'));
-        reader.readAsDataURL(file);
-      });
-
-      const res = await fetch('/api/admin/media', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ mimeType: file.type, base64 }),
-      });
-      if (!res.ok) throw new Error();
-      const { url } = (await res.json()) as { url: string };
+      const { url } = await uploadFileToDb(file);
       const nextConfig: SiteConfig = {
         ...siteConfig,
         media: { ...siteConfig.media, [key]: url },
       };
       await persistConfig(nextConfig, 'Gambar diunggah & disimpan ke database.');
     } catch {
-      setStatus('Gagal mengunggah gambar. Gunakan format WebP, PNG, JPG, atau SVG (maks 2 MB).');
+      setStatus('Gagal mengunggah gambar (WebP, PNG, JPG, SVG maks 2 MB).');
     } finally {
       setUploadingKey(null);
     }
@@ -207,23 +241,7 @@ export default function AdminPage() {
     setUploadingKey(uploadId);
     setStatus('');
     try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result ?? ''));
-        reader.onerror = () => reject(new Error('Read error'));
-        reader.readAsDataURL(file);
-      });
-
-      const res = await fetch('/api/admin/media', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ mimeType: file.type, base64 }),
-      });
-      if (!res.ok) throw new Error();
-      const { url } = (await res.json()) as { url: string };
+      const { url } = await uploadFileToDb(file);
       const brands = siteConfig.brands.map((b, i) =>
         i === brandIdx ? { ...b, imageUrl: url } : b,
       );
@@ -232,6 +250,20 @@ export default function AdminPage() {
       setStatus('Gagal mengunggah gambar kartu (maks 2 MB).');
     } finally {
       setUploadingKey(null);
+    }
+  };
+
+  const deleteUploadedMedia = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/media/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error();
+      setMediaList((prev) => prev.filter((m) => m.id !== id));
+      setStatus('File media dihapus dari database.');
+    } catch {
+      setStatus('Gagal menghapus file media.');
     }
   };
 
@@ -251,7 +283,6 @@ export default function AdminPage() {
       services: [
         { title: 'Layanan Utama', desc: 'Penjelasan layanan utama.' },
         { title: 'Konsultasi', desc: 'Arahan cepat sesuai kebutuhan.' },
-        { title: 'Dukungan', desc: 'Layanan purna jual terhubung.' },
       ],
     };
     setSiteConfig({
@@ -262,7 +293,7 @@ export default function AdminPage() {
         [id]: { whatsapp: '', email: '', telegram: '' },
       },
     });
-    setStatus('Lini usaha baru ditambahkan. Jangan lupa klik Simpan semua lini usaha.');
+    setStatus('Lini usaha ditambahkan. Klik Simpan semua lini usaha untuk menyimpan ke DB.');
   };
 
   const updatePassword = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -281,6 +312,42 @@ export default function AdminPage() {
       setStatus('Kata sandi admin berhasil diperbarui.');
     } catch {
       setStatus('Gagal memperbarui kata sandi (minimal 6 karakter).');
+    }
+  };
+
+  const createAdminUser = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ username: newUsername, password: newUserPass }),
+      });
+      if (!res.ok) throw new Error();
+      const created = (await res.json()) as { username: string };
+      setUsers((prev) => [...prev, { username: created.username, createdAt: new Date().toISOString() }]);
+      setNewUsername('');
+      setNewUserPass('');
+      setStatus(`Akun @${created.username} berhasil dibuat.`);
+    } catch {
+      setStatus('Gagal membuat akun (username 3-40 huruf/angka, sandi min 6 karakter).');
+    }
+  };
+
+  const deleteAdminUser = async (username: string) => {
+    try {
+      const res = await fetch(`/api/admin/users/${username}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error();
+      setUsers((prev) => prev.filter((u) => u.username !== username));
+      setStatus(`Akun @${username} dihapus.`);
+    } catch {
+      setStatus('Tidak dapat menghapus akun ini.');
     }
   };
 
@@ -388,6 +455,7 @@ export default function AdminPage() {
                 ['contact', 'Kontak & Tautan'],
                 ['home', 'Beranda & Pilar'],
                 ['brands', 'Lini Usaha & Layanan'],
+                ['faqs', 'Tanya Jawab (AEO)'],
                 ['media', 'Gambar & Media'],
                 ['messages', `Pesan Masuk (${messages.length})`],
                 ['security', 'Akun & Sandi'],
@@ -430,6 +498,7 @@ export default function AdminPage() {
                 {tab === 'contact' && 'Kontak & Tautan'}
                 {tab === 'home' && 'Beranda & Tentang Kami'}
                 {tab === 'brands' && 'Lini Usaha & Layanan'}
+                {tab === 'faqs' && 'Tanya Jawab (AEO)'}
                 {tab === 'media' && 'Gambar & Media'}
                 {tab === 'messages' && 'Pesan Masuk'}
                 {tab === 'security' && 'Akun & Keamanan'}
@@ -448,7 +517,7 @@ export default function AdminPage() {
                 <article className="admin-stat">
                   <span>Unit Usaha</span>
                   <strong>{siteConfig.brands.length}</strong>
-                  <small>Store, Sikuota, Works</small>
+                  <small>Kelola di Lini Usaha</small>
                 </article>
                 <article className="admin-stat">
                   <span>Pesan Masuk</span>
@@ -456,31 +525,31 @@ export default function AdminPage() {
                   <small>Dari form kontak publik</small>
                 </article>
                 <article className="admin-stat">
-                  <span>Saluran Kontak</span>
-                  <strong>{activeContacts}/3</strong>
-                  <small>WhatsApp, Email, Telegram</small>
+                  <span>Tanya Jawab</span>
+                  <strong>{siteConfig.faqs.length}</strong>
+                  <small>FAQ AEO di beranda</small>
                 </article>
                 <article className="admin-stat">
-                  <span>Slot Media</span>
-                  <strong>{MEDIA_SLOTS.length}</strong>
-                  <small>Tersimpan dinamis di DB</small>
+                  <span>Media DB</span>
+                  <strong>{mediaList.length}</strong>
+                  <small>{activeContacts}/3 kontak utama</small>
                 </article>
               </div>
 
               <div className="admin-console__quick">
                 <h2>Aksi Cepat</h2>
                 <div className="admin-console__quick-grid">
-                  <button type="button" onClick={() => setTab('media')}>
-                    <strong>Ganti Maskot &amp; Gambar</strong>
-                    <span>Unggah aset WebP/PNG/SVG langsung ke database</span>
-                  </button>
                   <button type="button" onClick={() => setTab('brands')}>
-                    <strong>Edit Lini Usaha &amp; Layanan</strong>
-                    <span>Ubah judul, deskripsi, dan 3 kartu layanan per unit</span>
+                    <strong>Tambah / Edit Lini Usaha</strong>
+                    <span>Atur unit usaha, layanan, dan gambar kartunya</span>
+                  </button>
+                  <button type="button" onClick={() => setTab('faqs')}>
+                    <strong>Kelola Tanya Jawab (AEO)</strong>
+                    <span>Tambah, ubah, atau hapus Q&amp;A di beranda</span>
                   </button>
                   <button type="button" onClick={() => setTab('contact')}>
-                    <strong>Atur Kontak Publik</strong>
-                    <span>Perbarui WhatsApp, Email, dan Telegram</span>
+                    <strong>Atur Kontak Per Usaha</strong>
+                    <span>WhatsApp, Email, dan Telegram tiap lini usaha</span>
                   </button>
                   <button type="button" onClick={() => setTab('messages')}>
                     <strong>Periksa Pesan ({messages.length})</strong>
@@ -696,7 +765,30 @@ export default function AdminPage() {
                 />
               </label>
 
-              <h2 className="admin-console__section-title">Tentang Kami &amp; 3 Pilar</h2>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <h2 className="admin-console__section-title" style={{ border: 0, padding: 0 }}>
+                  Tentang Kami &amp; Pilar ({siteConfig.about.pillars.length})
+                </h2>
+                <button
+                  type="button"
+                  className="btn btn--outline btn--sm"
+                  onClick={() =>
+                    setSiteConfig({
+                      ...siteConfig,
+                      about: {
+                        ...siteConfig.about,
+                        pillars: [
+                          ...siteConfig.about.pillars,
+                          { title: 'Pilar Baru', desc: 'Deskripsi singkat pilar.' },
+                        ],
+                      },
+                    })
+                  }
+                >
+                  + Tambah Pilar
+                </button>
+              </div>
+
               <div className="admin-console__grid-2">
                 <label>
                   Judul Awal
@@ -771,6 +863,23 @@ export default function AdminPage() {
                         }}
                       />
                     </label>
+                    {siteConfig.about.pillars.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn btn--outline btn--sm"
+                        onClick={() =>
+                          setSiteConfig({
+                            ...siteConfig,
+                            about: {
+                              ...siteConfig.about,
+                              pillars: siteConfig.about.pillars.filter((_, i) => i !== idx),
+                            },
+                          })
+                        }
+                      >
+                        Hapus Pilar
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -783,7 +892,14 @@ export default function AdminPage() {
 
           {tab === 'brands' && (
             <form className="admin-console__panel" onSubmit={handleSaveForm}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
                 <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                   Total {siteConfig.brands.length} lini usaha aktif
                 </span>
@@ -892,24 +1008,6 @@ export default function AdminPage() {
                     </div>
                   </label>
 
-                  {siteConfig.brands.length > 1 &&
-                    brand.id !== 'store' &&
-                    brand.id !== 'sikuota' &&
-                    brand.id !== 'works' && (
-                      <button
-                        type="button"
-                        className="btn btn--outline btn--sm"
-                        style={{ width: 'fit-content' }}
-                        onClick={() =>
-                          setSiteConfig({
-                            ...siteConfig,
-                            brands: siteConfig.brands.filter((_, i) => i !== bIdx),
-                          })
-                        }
-                      >
-                        Hapus lini usaha ini
-                      </button>
-                    )}
                   <label>
                     Deskripsi Usaha
                     <textarea
@@ -923,6 +1021,30 @@ export default function AdminPage() {
                       }}
                     />
                   </label>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ fontSize: 13 }}>Layanan ({brand.services.length})</strong>
+                    <button
+                      type="button"
+                      className="btn btn--outline btn--sm"
+                      onClick={() => {
+                        const brands = siteConfig.brands.map((b, i) =>
+                          i === bIdx
+                            ? {
+                                ...b,
+                                services: [
+                                  ...b.services,
+                                  { title: 'Layanan Baru', desc: 'Deskripsi layanan.' },
+                                ],
+                              }
+                            : b,
+                        );
+                        setSiteConfig({ ...siteConfig, brands });
+                      }}
+                    >
+                      + Tambah Layanan
+                    </button>
+                  </div>
 
                   <div className="admin-console__services-edit">
                     {brand.services.map((svc, sIdx) => (
@@ -960,14 +1082,121 @@ export default function AdminPage() {
                             }}
                           />
                         </label>
+                        {brand.services.length > 1 && (
+                          <button
+                            type="button"
+                            className="btn btn--outline btn--sm"
+                            onClick={() => {
+                              const brands = siteConfig.brands.map((b, i) =>
+                                i === bIdx
+                                  ? { ...b, services: b.services.filter((_, si) => si !== sIdx) }
+                                  : b,
+                              );
+                              setSiteConfig({ ...siteConfig, brands });
+                            }}
+                          >
+                            Hapus Layanan
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>
+
+                  {siteConfig.brands.length > 1 && (
+                    <button
+                      type="button"
+                      className="btn btn--outline btn--sm"
+                      style={{ width: 'fit-content' }}
+                      onClick={() =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          brands: siteConfig.brands.filter((_, i) => i !== bIdx),
+                        })
+                      }
+                    >
+                      Hapus lini usaha ini
+                    </button>
+                  )}
                 </fieldset>
               ))}
 
               <button className="btn btn--primary" type="submit" disabled={saving}>
                 {saving ? 'Menyimpan...' : 'Simpan semua lini usaha'}
+              </button>
+            </form>
+          )}
+
+          {tab === 'faqs' && (
+            <form className="admin-console__panel" onSubmit={handleSaveForm}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                  Total {siteConfig.faqs.length} tanya jawab (AEO)
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--outline btn--sm"
+                  onClick={() =>
+                    setSiteConfig({
+                      ...siteConfig,
+                      faqs: [
+                        ...siteConfig.faqs,
+                        { question: 'Pertanyaan baru?', answer: 'Jawaban singkat dan jelas.' },
+                      ],
+                    })
+                  }
+                >
+                  + Tambah Tanya Jawab
+                </button>
+              </div>
+
+              {siteConfig.faqs.map((faq, idx) => (
+                <fieldset key={idx} className="admin-console__fieldset">
+                  <legend>FAQ 0{idx + 1}</legend>
+                  <label>
+                    Pertanyaan
+                    <input
+                      value={faq.question}
+                      onChange={(e) => {
+                        const faqs = siteConfig.faqs.map((f, i) =>
+                          i === idx ? { ...f, question: e.target.value } : f,
+                        );
+                        setSiteConfig({ ...siteConfig, faqs });
+                      }}
+                    />
+                  </label>
+                  <label>
+                    Jawaban
+                    <textarea
+                      rows={3}
+                      value={faq.answer}
+                      onChange={(e) => {
+                        const faqs = siteConfig.faqs.map((f, i) =>
+                          i === idx ? { ...f, answer: e.target.value } : f,
+                        );
+                        setSiteConfig({ ...siteConfig, faqs });
+                      }}
+                    />
+                  </label>
+                  {siteConfig.faqs.length > 1 && (
+                    <button
+                      type="button"
+                      className="btn btn--outline btn--sm"
+                      style={{ width: 'fit-content' }}
+                      onClick={() =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          faqs: siteConfig.faqs.filter((_, i) => i !== idx),
+                        })
+                      }
+                    >
+                      Hapus FAQ ini
+                    </button>
+                  )}
+                </fieldset>
+              ))}
+
+              <button className="btn btn--primary" type="submit" disabled={saving}>
+                {saving ? 'Menyimpan...' : 'Simpan tanya jawab'}
               </button>
             </form>
           )}
@@ -1031,6 +1260,36 @@ export default function AdminPage() {
               <button className="btn btn--primary" type="submit" disabled={saving}>
                 {saving ? 'Menyimpan...' : 'Simpan URL gambar'}
               </button>
+
+              {mediaList.length > 0 && (
+                <fieldset className="admin-console__fieldset">
+                  <legend>Galeri Media Tersimpan ({mediaList.length})</legend>
+                  <div className="admin-console__media-grid">
+                    {mediaList.map((item) => (
+                      <div key={item.id} className="admin-media-card">
+                        <div className="admin-media-card__preview">
+                          <img src={item.url} alt="" />
+                        </div>
+                        <div className="admin-media-card__info">
+                          <strong>{item.url}</strong>
+                          <small>
+                            {item.mimeType} · {Math.round(item.bytes / 1024)} KB
+                          </small>
+                          <div className="admin-media-card__actions">
+                            <button
+                              type="button"
+                              className="btn btn--outline btn--sm"
+                              onClick={() => deleteUploadedMedia(item.id)}
+                            >
+                              Hapus dari DB
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
             </form>
           )}
 
@@ -1074,26 +1333,80 @@ export default function AdminPage() {
           )}
 
           {tab === 'security' && (
-            <form className="admin-console__panel" onSubmit={updatePassword}>
-              <label>
-                Username aktif
-                <input value={adminUser} disabled />
-              </label>
-              <label>
-                Kata sandi baru
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                />
-              </label>
-              <button className="btn btn--primary" type="submit">
-                Perbarui kata sandi
-              </button>
-            </form>
+            <div style={{ display: 'grid', gap: 20 }}>
+              <form className="admin-console__panel" onSubmit={updatePassword}>
+                <h2 className="admin-console__section-title">Ubah Kata Sandi (@{adminUser})</h2>
+                <label>
+                  Kata sandi baru
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Minimal 6 karakter"
+                  />
+                </label>
+                <button className="btn btn--primary" type="submit">
+                  Perbarui kata sandi
+                </button>
+              </form>
+
+              <form className="admin-console__panel" onSubmit={createAdminUser}>
+                <h2 className="admin-console__section-title">Tambah Akun Admin</h2>
+                <div className="admin-console__grid-2">
+                  <label>
+                    Username baru
+                    <input
+                      required
+                      minLength={3}
+                      value={newUsername}
+                      onChange={(e) => setNewUsername(e.target.value)}
+                      placeholder="editor"
+                    />
+                  </label>
+                  <label>
+                    Kata sandi
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={newUserPass}
+                      onChange={(e) => setNewUserPass(e.target.value)}
+                      placeholder="Minimal 6 karakter"
+                    />
+                  </label>
+                </div>
+                <button className="btn btn--primary" type="submit">
+                  + Tambah Admin
+                </button>
+              </form>
+
+              <div className="admin-console__panel">
+                <h2 className="admin-console__section-title">Daftar Akun Admin ({users.length})</h2>
+                <div className="admin-console__messages">
+                  {users.map((u) => (
+                    <article key={u.username} className="admin-msg-card">
+                      <div className="admin-msg-card__top" style={{ marginBottom: 0 }}>
+                        <div>
+                          <strong>@{u.username}</strong>
+                          <small>{u.username === adminUser ? 'Sedang login' : 'Admin'}</small>
+                        </div>
+                        {u.username !== adminUser && users.length > 1 && (
+                          <button
+                            type="button"
+                            className="btn btn--outline btn--sm"
+                            onClick={() => deleteAdminUser(u.username)}
+                          >
+                            Hapus
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
         </section>
       </div>

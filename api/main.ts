@@ -18,22 +18,19 @@ import { NestFactory } from '@nestjs/core';
 import type { Express, Request, Response, NextFunction } from 'express';
 import express from 'express';
 import mysql from 'mysql2/promise';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
 
 type Contact = { whatsapp: string; email: string; telegram: string };
-type BrandContacts = {
-  store: Contact;
-  sikuota: Contact;
-  works: Contact;
-};
+type BrandContacts = Record<string, Contact>;
 type StoredConfig = {
   contact?: Contact;
   brandContacts?: BrandContacts;
   hero?: Record<string, unknown>;
   about?: Record<string, unknown>;
   brands?: unknown[];
+  faqs?: unknown[];
   media?: Record<string, unknown>;
 };
 type MessageRecord = {
@@ -46,6 +43,7 @@ type MessageRecord = {
 type UserRecord = {
   username: string;
   passwordHash: string;
+  createdAt?: string;
 };
 
 const dataDir = join(process.cwd(), 'data');
@@ -162,7 +160,13 @@ class ApiController implements OnModuleInit {
     } else {
       const users = readJson<UserRecord[]>(usersPath, []);
       if (users.length === 0) {
-        saveJson(usersPath, [{ username: 'admin', passwordHash: hashPassword('admin123') }]);
+        saveJson(usersPath, [
+          {
+            username: 'admin',
+            passwordHash: hashPassword('admin123'),
+            createdAt: new Date().toISOString(),
+          },
+        ]);
       }
     }
   }
@@ -187,6 +191,7 @@ class ApiController implements OnModuleInit {
       hero: saved.hero ?? null,
       about: saved.about ?? null,
       brands: Array.isArray(saved.brands) ? saved.brands : null,
+      faqs: Array.isArray(saved.faqs) ? saved.faqs : null,
       media: saved.media ?? null,
     };
   }
@@ -248,6 +253,27 @@ class ApiController implements OnModuleInit {
     return res.send(readFileSync(filePath));
   }
 
+  @Get('admin/media')
+  async listMedia(@Headers('authorization') auth: string | undefined) {
+    checkAuth(auth);
+    if (pool) {
+      const [rows] = await pool.query<mysql.RowDataPacket[]>(
+        'SELECT id, mime_type AS mimeType, OCTET_LENGTH(data) AS bytes, created_at AS createdAt FROM site_media ORDER BY created_at DESC',
+      );
+      return rows.map((r) => ({ ...r, url: `/api/media/${String(r.id)}` }));
+    }
+    if (!existsSync(uploadsDir)) return [];
+    return readdirSync(uploadsDir)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => {
+        const id = f.replace(/\.json$/, '');
+        const meta = readJson<Record<string, string>>(join(uploadsDir, f), {});
+        const binPath = join(uploadsDir, `${id}.bin`);
+        const bytes = existsSync(binPath) ? statSync(binPath).size : 0;
+        return { id, mimeType: meta.mimeType ?? 'application/octet-stream', bytes, url: `/api/media/${id}` };
+      });
+  }
+
   @Post('admin/media')
   async uploadMedia(
     @Headers('authorization') auth: string | undefined,
@@ -279,7 +305,24 @@ class ApiController implements OnModuleInit {
       writeFileSync(join(uploadsDir, `${id}.json`), JSON.stringify({ mimeType }));
     }
 
-    return { url: `/api/media/${id}` };
+    return { id, url: `/api/media/${id}` };
+  }
+
+  @Delete('admin/media/:id')
+  async removeMedia(@Headers('authorization') auth: string | undefined, @Param('id') id: string) {
+    checkAuth(auth);
+    if (!/^[a-zA-Z0-9-]+$/.test(id)) {
+      throw new HttpException('Invalid media id', 400);
+    }
+    if (pool) {
+      await pool.query('DELETE FROM site_media WHERE id = ?', [id]);
+    } else {
+      const binPath = join(uploadsDir, `${id}.bin`);
+      const jsonPath = join(uploadsDir, `${id}.json`);
+      if (existsSync(binPath)) unlinkSync(binPath);
+      if (existsSync(jsonPath)) unlinkSync(jsonPath);
+    }
+    return { ok: true };
   }
 
   @Post('admin/login')
@@ -310,6 +353,83 @@ class ApiController implements OnModuleInit {
     const token = randomUUID();
     sessions.set(token, username);
     return { token, username };
+  }
+
+  @Get('admin/users')
+  async listUsers(@Headers('authorization') auth: string | undefined) {
+    checkAuth(auth);
+    if (pool) {
+      const [rows] = await pool.query<mysql.RowDataPacket[]>(
+        'SELECT username, created_at AS createdAt FROM admin_users ORDER BY id ASC',
+      );
+      return rows;
+    }
+    return readJson<UserRecord[]>(usersPath, []).map((u) => ({
+      username: u.username,
+      createdAt: u.createdAt ?? '',
+    }));
+  }
+
+  @Post('admin/users')
+  async createUser(
+    @Headers('authorization') auth: string | undefined,
+    @Body() body: { username?: string; password?: string },
+  ) {
+    checkAuth(auth);
+    const username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!/^[a-z0-9_.-]{3,40}$/.test(username) || password.length < 6 || password.length > 100) {
+      throw new HttpException('Username (3-40 huruf/angka) & password minimal 6 karakter', 400);
+    }
+
+    const hash = hashPassword(password);
+    if (pool) {
+      try {
+        await pool.query('INSERT INTO admin_users (username, password_hash) VALUES (?, ?)', [
+          username,
+          hash,
+        ]);
+      } catch {
+        throw new HttpException('Username sudah digunakan', 409);
+      }
+    } else {
+      const users = readJson<UserRecord[]>(usersPath, []);
+      if (users.some((u) => u.username === username)) {
+        throw new HttpException('Username sudah digunakan', 409);
+      }
+      users.push({ username, passwordHash: hash, createdAt: new Date().toISOString() });
+      saveJson(usersPath, users);
+    }
+
+    return { ok: true, username };
+  }
+
+  @Delete('admin/users/:username')
+  async deleteUser(
+    @Headers('authorization') auth: string | undefined,
+    @Param('username') target: string,
+  ) {
+    const active = checkAuth(auth);
+    if (active === target) {
+      throw new HttpException('Tidak dapat menghapus akun yang sedang login', 400);
+    }
+    if (pool) {
+      const [rows] = await pool.query<mysql.RowDataPacket[]>(
+        'SELECT COUNT(*) AS total FROM admin_users',
+      );
+      if (Number(rows[0]?.total ?? 0) <= 1) {
+        throw new HttpException('Minimal harus ada 1 akun admin', 400);
+      }
+      await pool.query('DELETE FROM admin_users WHERE username = ?', [target]);
+    } else {
+      const users = readJson<UserRecord[]>(usersPath, []);
+      if (users.length <= 1) throw new HttpException('Minimal harus ada 1 akun admin', 400);
+      saveJson(
+        usersPath,
+        users.filter((u) => u.username !== target),
+      );
+    }
+    return { ok: true };
   }
 
   @Put('admin/password')
@@ -360,6 +480,7 @@ class ApiController implements OnModuleInit {
       hero: body.hero ?? current.hero ?? undefined,
       about: body.about ?? current.about ?? undefined,
       brands: Array.isArray(body.brands) ? body.brands : (current.brands ?? undefined),
+      faqs: Array.isArray(body.faqs) ? body.faqs : (current.faqs ?? undefined),
       media: body.media ?? current.media ?? undefined,
     };
 

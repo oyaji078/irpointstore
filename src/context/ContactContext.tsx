@@ -45,6 +45,7 @@ export function ContactProvider({ children }: { children: React.ReactNode }) {
           hero: data.hero ? { ...prev.hero, ...data.hero } : prev.hero,
           about: data.about ? { ...prev.about, ...data.about } : prev.about,
           brands: Array.isArray(data.brands) && data.brands.length > 0 ? data.brands : prev.brands,
+          faqs: Array.isArray(data.faqs) && data.faqs.length > 0 ? data.faqs : prev.faqs,
           media: data.media ? { ...prev.media, ...data.media } : prev.media,
         }));
       } catch {
