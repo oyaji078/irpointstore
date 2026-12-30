@@ -515,71 +515,90 @@ export default function AdminPage() {
 
   if (!token) {
     return (
-      <main className="admin-login shell">
-        <div className="admin-login__frame">
-          <div className="admin-login__visual" aria-hidden="true">
-            <img
-              className="admin-login__sun"
-              src="/assets/papercut/desktop/01_matahari_merah.webp"
-              alt=""
+      <main className="admin-login">
+        <div className="admin-login__stage" aria-hidden="true">
+          <picture className="admin-login__layer admin-login__layer--sun">
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/01_matahari_merah.webp"
             />
-            <img
-              className="admin-login__mountains"
-              src="/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp"
-              alt=""
+            <img src="/assets/papercut/desktop/01_matahari_merah.webp" alt="" />
+          </picture>
+          <picture className="admin-login__layer admin-login__layer--clouds">
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/02_awan_langit.webp"
             />
-            <img
-              className="admin-login__mascot"
-              src={siteConfig.media.mascotUrl}
-              alt=""
-              width={600}
-              height={900}
+            <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
+          </picture>
+          <picture className="admin-login__layer admin-login__layer--mountains">
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/04_pegunungan_putih_pagoda.webp"
             />
-            <div className="admin-login__badge">IRPoint Console</div>
-          </div>
-
-          <div className="admin-login__panel">
-            <p className="eyebrow">IRPOINT / ADMIN</p>
-            <h1>Masuk ke dashboard</h1>
-            <p className="admin-login__subtitle">
-              Kelola lini usaha, kontak, beranda, gambar, FAQ, dan pesan masuk.
-            </p>
-
-            <form className="admin-login__form" onSubmit={login}>
-              <label>
-                Username
-                <input
-                  name="username"
-                  type="text"
-                  required
-                  maxLength={40}
-                  autoComplete="username"
-                  placeholder="Masukkan username"
-                />
-              </label>
-              <label>
-                Kata sandi
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  maxLength={128}
-                  autoComplete="current-password"
-                  placeholder="Masukkan kata sandi"
-                />
-              </label>
-              <button className="btn btn--primary" type="submit">
-                Masuk ↗
-              </button>
-            </form>
-
-            {status && (
-              <p className="admin-console__toast admin-console__toast--inline" role="status">
-                {status}
-              </p>
-            )}
-          </div>
+            <img src="/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp" alt="" />
+          </picture>
+          <picture className="admin-login__layer admin-login__layer--trees">
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/06_pohon_daun_merah.webp"
+            />
+            <img src="/assets/papercut/desktop/06_pohon_daun_merah.webp" alt="" />
+          </picture>
+          <picture className="admin-login__layer admin-login__layer--mist">
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
+            />
+            <img src="/assets/papercut/desktop/07_kabut_depan_bawah.webp" alt="" />
+          </picture>
         </div>
+
+        <section className="admin-login__card" aria-label="Login Admin">
+          <div className="admin-login__head">
+            <span className="admin-login__monogram" aria-hidden="true">
+              IR
+            </span>
+            <div>
+              <p className="eyebrow">IRPOINT · ADMIN CONSOLE</p>
+              <h1>Masuk ke dashboard</h1>
+            </div>
+          </div>
+
+          <form className="admin-login__form" onSubmit={login}>
+            <label>
+              Username
+              <input
+                name="username"
+                type="text"
+                required
+                maxLength={40}
+                autoComplete="username"
+                placeholder="Masukkan username"
+              />
+            </label>
+            <label>
+              Kata sandi
+              <input
+                name="password"
+                type="password"
+                required
+                maxLength={128}
+                autoComplete="current-password"
+                placeholder="Masukkan kata sandi"
+              />
+            </label>
+            <button className="btn btn--primary" type="submit">
+              Masuk ke Konsol ↗
+            </button>
+          </form>
+
+          {status && (
+            <p className="admin-console__toast admin-console__toast--inline" role="status">
+              {status}
+            </p>
+          )}
+        </section>
       </main>
     );
   }
