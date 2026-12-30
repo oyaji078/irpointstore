@@ -160,11 +160,26 @@ function saveJson(path: string, value: unknown) {
   writeFileSync(path, JSON.stringify(value, null, 2));
 }
 
-function checkAuth(header?: string): string {
+async function checkAuth(header?: string): Promise<string> {
   const token = header?.replace(/^Bearer /, '');
-  const session = token ? sessions.get(token) : undefined;
+  if (!token) throw new HttpException('Unauthorized', 401);
+
+  if (pool) {
+    const [rows] = await pool.query<mysql.RowDataPacket[]>(
+      'SELECT username, expires_at AS expiresAt FROM admin_sessions WHERE token = ? LIMIT 1',
+      [token],
+    );
+    const row = rows[0];
+    if (!row || Date.now() > Number(row.expiresAt)) {
+      await pool.query('DELETE FROM admin_sessions WHERE token = ?', [token]);
+      throw new HttpException('Unauthorized', 401);
+    }
+    return String(row.username);
+  }
+
+  const session = sessions.get(token);
   if (!session || Date.now() > session.expiresAt) {
-    if (token) sessions.delete(token);
+    sessions.delete(token);
     throw new HttpException('Unauthorized', 401);
   }
   return session.username;
@@ -227,6 +242,14 @@ class ApiController implements OnModuleInit {
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS admin_sessions (
+          token VARCHAR(128) PRIMARY KEY,
+          username VARCHAR(80) NOT NULL,
+          expires_at BIGINT NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
 
       const [rows] = await pool.query<mysql.RowDataPacket[]>(
         'SELECT COUNT(*) AS total FROM admin_users',
@@ -249,6 +272,11 @@ class ApiController implements OnModuleInit {
         ]);
       }
     }
+  }
+
+  @Get('health')
+  health() {
+    return { ok: true, storage: pool ? 'mysql' : 'local' };
   }
 
   @Get('config')
@@ -335,7 +363,7 @@ class ApiController implements OnModuleInit {
 
   @Get('admin/media')
   async listMedia(@Headers('authorization') auth: string | undefined) {
-    checkAuth(auth);
+    await checkAuth(auth);
     if (pool) {
       const [rows] = await pool.query<mysql.RowDataPacket[]>(
         'SELECT id, mime_type AS mimeType, OCTET_LENGTH(data) AS bytes, created_at AS createdAt FROM site_media ORDER BY created_at DESC',
@@ -359,7 +387,7 @@ class ApiController implements OnModuleInit {
     @Headers('authorization') auth: string | undefined,
     @Body() body: { mimeType?: string; base64?: string },
   ) {
-    checkAuth(auth);
+    await checkAuth(auth);
     const mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
     const base64 = typeof body.base64 === 'string' ? body.base64 : '';
     if (!ALLOWED_MIME.has(mimeType) || !base64) {
@@ -393,7 +421,7 @@ class ApiController implements OnModuleInit {
 
   @Delete('admin/media/:id')
   async removeMedia(@Headers('authorization') auth: string | undefined, @Param('id') id: string) {
-    checkAuth(auth);
+    await checkAuth(auth);
     if (!/^[a-zA-Z0-9-]+$/.test(id)) {
       throw new HttpException('Invalid media id', 400);
     }
@@ -437,20 +465,35 @@ class ApiController implements OnModuleInit {
     }
 
     const token = randomUUID();
-    sessions.set(token, { username, expiresAt: Date.now() + SESSION_TTL_MS });
+    const expiresAt = Date.now() + SESSION_TTL_MS;
+    if (pool) {
+      await pool.query('DELETE FROM admin_sessions WHERE expires_at < ?', [Date.now()]);
+      await pool.query(
+        'INSERT INTO admin_sessions (token, username, expires_at) VALUES (?, ?, ?)',
+        [token, username, expiresAt],
+      );
+    } else {
+      sessions.set(token, { username, expiresAt });
+    }
     return { token, username };
   }
 
   @Post('admin/logout')
   async logout(@Headers('authorization') auth: string | undefined) {
     const token = auth?.replace(/^Bearer /, '');
-    if (token) sessions.delete(token);
+    if (token) {
+      if (pool) {
+        await pool.query('DELETE FROM admin_sessions WHERE token = ?', [token]);
+      } else {
+        sessions.delete(token);
+      }
+    }
     return { ok: true };
   }
 
   @Get('admin/users')
   async listUsers(@Headers('authorization') auth: string | undefined) {
-    checkAuth(auth);
+    await checkAuth(auth);
     if (pool) {
       const [rows] = await pool.query<mysql.RowDataPacket[]>(
         'SELECT username, created_at AS createdAt FROM admin_users ORDER BY id ASC',
@@ -468,7 +511,7 @@ class ApiController implements OnModuleInit {
     @Headers('authorization') auth: string | undefined,
     @Body() body: { username?: string; password?: string },
   ) {
-    checkAuth(auth);
+    await checkAuth(auth);
     const username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
     if (!/^[a-z0-9_.-]{3,40}$/.test(username) || password.length < 6 || password.length > 100) {
@@ -502,7 +545,7 @@ class ApiController implements OnModuleInit {
     @Headers('authorization') auth: string | undefined,
     @Param('username') target: string,
   ) {
-    const active = checkAuth(auth);
+    const active = await checkAuth(auth);
     if (active === target) {
       throw new HttpException('Tidak dapat menghapus akun yang sedang login', 400);
     }
@@ -530,7 +573,7 @@ class ApiController implements OnModuleInit {
     @Headers('authorization') auth: string | undefined,
     @Body() body: { newPassword?: string },
   ) {
-    const username = checkAuth(auth);
+    const username = await checkAuth(auth);
     const nextPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
     if (nextPassword.length < 6 || nextPassword.length > 100) {
       throw new HttpException('Password minimal 6 karakter', 400);
@@ -555,7 +598,7 @@ class ApiController implements OnModuleInit {
 
   @Put('admin/config')
   async update(@Headers('authorization') auth: string | undefined, @Body() body: StoredConfig) {
-    checkAuth(auth);
+    await checkAuth(auth);
     const contact = body.contact;
     if (
       !contact ||
@@ -602,7 +645,7 @@ class ApiController implements OnModuleInit {
 
   @Get('admin/messages')
   async messages(@Headers('authorization') auth: string | undefined) {
-    checkAuth(auth);
+    await checkAuth(auth);
     if (pool) {
       const [rows] = await pool.query<mysql.RowDataPacket[]>(
         'SELECT id, name, contact, message, created_at AS createdAt FROM contact_messages ORDER BY created_at DESC',
@@ -614,7 +657,7 @@ class ApiController implements OnModuleInit {
 
   @Delete('admin/messages/:id')
   async removeMessage(@Headers('authorization') auth: string | undefined, @Param('id') id: string) {
-    checkAuth(auth);
+    await checkAuth(auth);
     if (pool) {
       await pool.query('DELETE FROM contact_messages WHERE id = ?', [id]);
     } else {

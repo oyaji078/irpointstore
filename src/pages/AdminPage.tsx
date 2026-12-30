@@ -95,6 +95,14 @@ export default function AdminPage() {
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
+  const [storageMode, setStorageMode] = useState<'mysql' | 'local' | null>(null);
+
+  const handleUnauthorized = () => {
+    sessionStorage.removeItem('irpoint_token');
+    sessionStorage.removeItem('irpoint_user');
+    setToken('');
+    setStatus('Sesi admin berakhir. Silakan masuk kembali.');
+  };
 
   useEffect(() => {
     if (!token) return;
@@ -104,14 +112,23 @@ export default function AdminPage() {
 
     async function loadAdminData() {
       try {
-        const [msgRes, mediaRes, userRes] = await Promise.all([
+        const [msgRes, mediaRes, userRes, healthRes] = await Promise.all([
           fetch('/api/admin/messages', { headers, signal: controller.signal }),
           fetch('/api/admin/media', { headers, signal: controller.signal }),
           fetch('/api/admin/users', { headers, signal: controller.signal }),
+          fetch('/api/health', { signal: controller.signal }),
         ]);
+        if (msgRes.status === 401 || mediaRes.status === 401 || userRes.status === 401) {
+          handleUnauthorized();
+          return;
+        }
         if (msgRes.ok) setMessages((await msgRes.json()) as MessageItem[]);
         if (mediaRes.ok) setMediaList((await mediaRes.json()) as MediaItem[]);
         if (userRes.ok) setUsers((await userRes.json()) as AdminUserItem[]);
+        if (healthRes.ok) {
+          const h = (await healthRes.json()) as { storage?: 'mysql' | 'local' };
+          setStorageMode(h.storage ?? null);
+        }
       } catch {
         setStatus('API tidak tersedia. Pastikan server Node.js berjalan.');
       }
@@ -154,6 +171,10 @@ export default function AdminPage() {
       });
       if (res.status === 429) {
         setStatus('Terlalu banyak percobaan login. Coba lagi nanti.');
+        return;
+      }
+      if (res.status === 401) {
+        handleUnauthorized();
         return;
       }
       if (!res.ok) throw new Error();
@@ -205,6 +226,10 @@ export default function AdminPage() {
         },
         body: JSON.stringify(nextConfig),
       });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (!res.ok) throw new Error();
       const updated = (await res.json()) as Partial<SiteConfig>;
       setSiteConfig((prev) => ({
@@ -337,6 +362,10 @@ export default function AdminPage() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (!res.ok) throw new Error();
       setMediaList((prev) => prev.filter((m) => m.id !== id));
       setStatus('File media dihapus dari database.');
@@ -406,6 +435,10 @@ export default function AdminPage() {
         },
         body: JSON.stringify({ newPassword }),
       });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (!res.ok) throw new Error();
       setNewPassword('');
       setStatus('Kata sandi admin berhasil diperbarui.');
@@ -425,6 +458,10 @@ export default function AdminPage() {
         },
         body: JSON.stringify({ username: newUsername, password: newUserPass }),
       });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (!res.ok) throw new Error();
       const created = (await res.json()) as { username: string };
       setUsers((prev) => [
@@ -445,6 +482,10 @@ export default function AdminPage() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (!res.ok) throw new Error();
       setUsers((prev) => prev.filter((u) => u.username !== username));
       setStatus(`Akun @${username} dihapus.`);
@@ -459,6 +500,10 @@ export default function AdminPage() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (!res.ok) throw new Error();
       setMessages((prev) => prev.filter((m) => m.id !== id));
       if (detail?.type === 'message' && detail.message.id === id) setDetail(null);
@@ -565,7 +610,11 @@ export default function AdminPage() {
             <span className="admin-console__avatar">IR</span>
             <div>
               <strong>IRPoint Admin</strong>
-              <small>@{adminUser}</small>
+              <small>
+                @{adminUser}
+                {storageMode === 'mysql' ? ' · DB MySQL Aktif' : ''}
+                {storageMode === 'local' ? ' · Mode Lokal (Non-DB)' : ''}
+              </small>
             </div>
           </div>
 
