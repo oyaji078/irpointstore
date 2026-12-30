@@ -1,0 +1,61 @@
+{
+  "$schema": "https://ard.spec.org/v1/schema.json",
+  "version": "1.0",
+  "name": "IRPoint Store",
+  "description": "Ekosistem digital Indonesia yang menaungi IRPoint Store (perangkat kerja), Sikuota (kuota internet & QRIS), dan IRPoint Works (website & otomasi bisnis).",
+  "url": "https://irpointstore.com",
+  "resources": [
+    {
+      "id": "home",
+      "name": "Beranda IRPoint Store",
+      "type": "webpage",
+      "url": "https://irpointstore.com/",
+      "description": "Ringkasan ekosistem digital IRPoint, perbandingan unit usaha, tanya jawab, dan kontak."
+    },
+    {
+      "id": "irpoint-store",
+      "name": "IRPoint Store",
+      "type": "service",
+      "url": "https://irpointstore.com/irpoint-store",
+      "description": "Laptop pilihan, aksesori kerja, dan konsultasi perangkat."
+    },
+    {
+      "id": "sikuota",
+      "name": "Sikuota",
+      "type": "service",
+      "url": "https://irpointstore.com/sikuota",
+      "description": "Layanan kuota internet praktis dengan pembayaran QRIS dan pemesanan melalui chat."
+    },
+    {
+      "id": "irpoint-works",
+      "name": "IRPoint Works",
+      "type": "service",
+      "url": "https://irpointstore.com/irpoint-works",
+      "description": "Studio teknologi untuk pembuatan website, sistem digital, dan otomasi bisnis."
+    },
+    {
+      "id": "public-config",
+      "name": "Public Ecosystem Configuration",
+      "type": "api",
+      "url": "https://irpointstore.com/api/config",
+      "method": "GET",
+      "contentType": "application/json",
+      "description": "Endpoint publik untuk membaca konfigurasi kontak dan lini usaha aktif."
+    },
+    {
+      "id": "llms-txt",
+      "name": "LLMs Discovery Guide",
+      "type": "document",
+      "url": "https://irpointstore.com/llms.txt",
+      "contentType": "text/markdown",
+      "description": "Ringkasan terstruktur untuk model bahasa dan agen AI."
+    },
+    {
+      "id": "sitemap",
+      "name": "XML Sitemap",
+      "type": "sitemap",
+      "url": "https://irpointstore.com/sitemap.xml",
+      "contentType": "application/xml"
+    }
+  ]
+}

@@ -548,7 +548,7 @@ async function bootstrap() {
         immutable: true,
       }),
     );
-    server.use(express.static(distDir, { maxAge: '1h' }));
+    server.use(express.static(distDir, { maxAge: '1h', dotfiles: 'allow' }));
     server.use((req: Request, res: Response, next: NextFunction) => {
       if (req.method !== 'GET' || req.path.startsWith('/api')) {
         return next();
