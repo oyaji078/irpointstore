@@ -5,6 +5,17 @@ export interface BrandService {
   desc: string;
 }
 
+export interface BrandShowcaseItem {
+  id: string;
+  title: string;
+  category: string;
+  priceOrBadge?: string;
+  description: string;
+  imageUrl?: string;
+  linkUrl?: string;
+  tags?: string[];
+}
+
 export interface Brand {
   id: BrandId;
   name: string;
@@ -16,6 +27,9 @@ export interface Brand {
   themeColor: string;
   imageUrl?: string;
   services: BrandService[];
+  showcaseTitle?: string;
+  showcaseSubtitle?: string;
+  showcaseItems?: BrandShowcaseItem[];
 }
 
 export const brands: Brand[] = [
@@ -43,6 +57,41 @@ export const brands: Brand[] = [
         desc: 'Rekomendasi spesifikasi sesuai anggaran dan alur kerja nyata, tanpa istilah yang membingungkan.',
       },
     ],
+    showcaseTitle: 'Katalog Perangkat & Penjualan',
+    showcaseSubtitle:
+      'Pilihan unit laptop, perangkat kerja, dan paket perlengkapan yang siap digunakan.',
+    showcaseItems: [
+      {
+        id: 'store-laptop-bisnis',
+        title: 'Laptop Kerja & Bisnis Terkurasi',
+        category: 'Unit Laptop',
+        priceOrBadge: 'Siap Pakai',
+        description:
+          'Unit laptop bisnis dengan pengecekan fisik, baterai, layar, dan performa SSD sebelum diserahkan ke pelanggan.',
+        imageUrl: '/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp',
+        tags: ['Garansi Toko', 'Pengecekan Penuh', 'Siap Kerja'],
+      },
+      {
+        id: 'store-setup-meja',
+        title: 'Paket Periferal & Setup Meja Kerja',
+        category: 'Aksesori',
+        priceOrBadge: 'Bundling',
+        description:
+          'Hub USB-C, stand laptop, keyboard, dan perlengkapan kerja harian untuk mendukung produktivitas.',
+        imageUrl: '/assets/papercut/desktop/05_jembatan_lengkung_putih.webp',
+        tags: ['Ergonomis', 'Plug & Play', 'Awet'],
+      },
+      {
+        id: 'store-upgrade',
+        title: 'Upgrade RAM, SSD & Konsultasi Spesifikasi',
+        category: 'Layanan Teknis',
+        priceOrBadge: 'Custom',
+        description:
+          'Penyesuaian kapasitas memori, penyimpanan NVMe, dan instalasi sistem bersih sesuai kebutuhan kerja.',
+        imageUrl: '/assets/papercut/desktop/06_pohon_daun_merah.webp',
+        tags: ['Konsultasi Gratis', 'Optimalisasi', 'Cepat'],
+      },
+    ],
   },
   {
     id: 'sikuota',
@@ -68,6 +117,41 @@ export const brands: Brand[] = [
         desc: 'Alur pemesanan ringkas langsung dari percakapan tanpa perlu berpindah banyak halaman.',
       },
     ],
+    showcaseTitle: 'Katalog Paket Kuota & Layanan Digital',
+    showcaseSubtitle:
+      'Produk digital harian dengan proses ringkas lewat chat dan pembayaran QRIS.',
+    showcaseItems: [
+      {
+        id: 'sikuota-harian-bulanan',
+        title: 'Paket Kuota Internet All Operator',
+        category: 'Kuota Data',
+        priceOrBadge: 'Proses Instan',
+        description:
+          'Pilihan paket internet harian, mingguan, hingga bulanan dengan rincian kuota yang transparan.',
+        imageUrl: '/assets/sikuota-mascot.webp',
+        tags: ['All Operator', 'Nominal Jelas', 'Fast Response'],
+      },
+      {
+        id: 'sikuota-qris-otomatis',
+        title: 'Transaksi QRIS Nominal Persis',
+        category: 'Pembayaran',
+        priceOrBadge: 'QRIS Ready',
+        description:
+          'Bayar menggunakan aplikasi mobile banking atau e-wallet apa saja dengan kode unik tanpa antri.',
+        imageUrl: '/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp',
+        tags: ['Semua Bank & E-Wallet', 'Verifikasi Cepat'],
+      },
+      {
+        id: 'sikuota-chat-order',
+        title: 'Layanan Pemesanan Langsung Via Chat',
+        category: 'Kemudahan',
+        priceOrBadge: '24/7 Support',
+        description:
+          'Cukup kirim kebutuhan paket Anda melalui WhatsApp atau Telegram, pesanan langsung diproses.',
+        imageUrl: '/assets/papercut/desktop/02_awan_langit.webp',
+        tags: ['WhatsApp', 'Telegram', 'Tanpa Ribet'],
+      },
+    ],
   },
   {
     id: 'works',
@@ -91,6 +175,42 @@ export const brands: Brand[] = [
       {
         title: 'Integrasi Digital',
         desc: 'Menghubungkan bot, API, dan dashboard internal dalam satu ekosistem yang sinkron.',
+      },
+    ],
+    showcaseTitle: 'Portofolio Proyek & Sistem yang Dibuat',
+    showcaseSubtitle:
+      'Daftar website, aplikasi web, dan sistem otomasi yang dirancang untuk performa tinggi.',
+    showcaseItems: [
+      {
+        id: 'works-irpoint-ecosystem',
+        title: 'IRPoint Store Ecosystem & Admin CMS',
+        category: 'Web Platform & CMS',
+        priceOrBadge: 'Live · 2026',
+        description:
+          'Platform multi-brand dengan arsitektur React, SCSS modular, backend NestJS + MySQL, optimasi SEO/AEO/GEO, dan dashboard admin CRUD lengkap.',
+        imageUrl: '/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp',
+        linkUrl: 'https://irpointstore.com',
+        tags: ['React', 'NestJS', 'MySQL', 'SEO / AEO / GEO'],
+      },
+      {
+        id: 'works-chat-automation',
+        title: 'Sistem Order Chat & Integrasi Pembayaran QRIS',
+        category: 'Otomasi Bisnis',
+        priceOrBadge: 'Bot & API',
+        description:
+          'Otomasi alur pemesanan produk digital melalui chat, validasi nominal pembayaran QRIS, dan pencatatan transaksi real-time.',
+        imageUrl: '/assets/papercut/desktop/05_jembatan_lengkung_putih.webp',
+        tags: ['Webhook', 'QRIS', 'Telegram / WA Bot'],
+      },
+      {
+        id: 'works-internal-dashboard',
+        title: 'Dashboard Operasional & Manajemen Katalog',
+        category: 'Custom Web App',
+        priceOrBadge: 'Fullstack',
+        description:
+          'Antarmuka admin ringan untuk mengelola lini usaha, media, inbox pelanggan, dan konten dinamis tanpa perlu ubah kode.',
+        imageUrl: '/assets/papercut/desktop/06_pohon_daun_merah.webp',
+        tags: ['TypeScript', 'REST API', 'Auth JWT'],
       },
     ],
   },

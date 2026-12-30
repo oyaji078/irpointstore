@@ -282,6 +282,35 @@ export default function AdminPage() {
     }
   };
 
+  const handleShowcaseItemImage = async (
+    brandIdx: number,
+    itemIdx: number,
+    file: File,
+  ) => {
+    if (file.size > 2 * 1024 * 1024) {
+      setStatus('Ukuran file maksimal 2 MB.');
+      return;
+    }
+    const uploadId = `showcase-${brandIdx}-${itemIdx}`;
+    setUploadingKey(uploadId);
+    setStatus('');
+    try {
+      const { url } = await uploadFileToDb(file);
+      const brands = siteConfig.brands.map((b, i) => {
+        if (i !== brandIdx) return b;
+        const items = [...(b.showcaseItems ?? [])];
+        if (!items[itemIdx]) return b;
+        items[itemIdx] = { ...items[itemIdx], imageUrl: url };
+        return { ...b, showcaseItems: items };
+      });
+      await persistConfig({ ...siteConfig, brands }, 'Foto katalog/proyek diunggah & disimpan.');
+    } catch {
+      setStatus('Gagal mengunggah foto item (maks 2 MB).');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
   const deleteUploadedMedia = async (id: string) => {
     try {
       const res = await fetch(`/api/admin/media/${id}`, {
@@ -313,6 +342,9 @@ export default function AdminPage() {
         { title: 'Layanan Utama', desc: 'Penjelasan layanan utama.' },
         { title: 'Konsultasi', desc: 'Arahan cepat sesuai kebutuhan.' },
       ],
+      showcaseTitle: 'Katalog & Portofolio',
+      showcaseSubtitle: 'Produk, layanan, dan proyek unggulan kami.',
+      showcaseItems: [],
     };
     setSiteConfig({
       ...siteConfig,
@@ -1043,6 +1075,260 @@ export default function AdminPage() {
                                   <span>Hapus</span>
                                 </button>
                               )}
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="admin-console__grid-2">
+                          <label>
+                            Judul Bagian Katalog / Portofolio
+                            <input
+                              value={brand.showcaseTitle ?? ''}
+                              onChange={(e) => {
+                                const brands = siteConfig.brands.map((b, i) =>
+                                  i === bIdx ? { ...b, showcaseTitle: e.target.value } : b,
+                                );
+                                setSiteConfig({ ...siteConfig, brands });
+                              }}
+                              placeholder="Katalog Produk / Portofolio Proyek"
+                            />
+                          </label>
+                          <label>
+                            Subjudul Bagian Katalog / Portofolio
+                            <input
+                              value={brand.showcaseSubtitle ?? ''}
+                              onChange={(e) => {
+                                const brands = siteConfig.brands.map((b, i) =>
+                                  i === bIdx ? { ...b, showcaseSubtitle: e.target.value } : b,
+                                );
+                                setSiteConfig({ ...siteConfig, brands });
+                              }}
+                              placeholder="Penjelasan singkat katalog atau proyek"
+                            />
+                          </label>
+                        </div>
+
+                        <div className="admin-table-head">
+                          <strong>
+                            Katalog / Portofolio ({(brand.showcaseItems ?? []).length})
+                          </strong>
+                          <button
+                            type="button"
+                            className="btn btn--outline btn--sm"
+                            onClick={() => {
+                              const brands = siteConfig.brands.map((b, i) =>
+                                i === bIdx
+                                  ? {
+                                      ...b,
+                                      showcaseItems: [
+                                        ...(b.showcaseItems ?? []),
+                                        {
+                                          id: `item-${Date.now()}`,
+                                          title: 'Item / Proyek Baru',
+                                          category: brand.category,
+                                          priceOrBadge: 'Baru',
+                                          description: 'Deskripsi singkat produk, paket, atau proyek.',
+                                          imageUrl: '',
+                                          linkUrl: '',
+                                          tags: [],
+                                        },
+                                      ],
+                                    }
+                                  : b,
+                              );
+                              setSiteConfig({ ...siteConfig, brands });
+                            }}
+                          >
+                            <IconPlus />
+                            <span>Tambah Produk / Proyek</span>
+                          </button>
+                        </div>
+
+                        <div className="admin-console__services-edit">
+                          {(brand.showcaseItems ?? []).map((item, itemIdx) => (
+                            <div key={item.id || itemIdx} className="admin-console__subcard">
+                              <div className="admin-console__grid-2">
+                                <label>
+                                  Judul Produk / Proyek
+                                  <input
+                                    value={item.title}
+                                    onChange={(e) => {
+                                      const brands = siteConfig.brands.map((b, i) => {
+                                        if (i !== bIdx) return b;
+                                        const showcaseItems = (b.showcaseItems ?? []).map(
+                                          (it, idx) =>
+                                            idx === itemIdx ? { ...it, title: e.target.value } : it,
+                                        );
+                                        return { ...b, showcaseItems };
+                                      });
+                                      setSiteConfig({ ...siteConfig, brands });
+                                    }}
+                                  />
+                                </label>
+                                <label>
+                                  Kategori
+                                  <input
+                                    value={item.category}
+                                    onChange={(e) => {
+                                      const brands = siteConfig.brands.map((b, i) => {
+                                        if (i !== bIdx) return b;
+                                        const showcaseItems = (b.showcaseItems ?? []).map(
+                                          (it, idx) =>
+                                            idx === itemIdx
+                                              ? { ...it, category: e.target.value }
+                                              : it,
+                                        );
+                                        return { ...b, showcaseItems };
+                                      });
+                                      setSiteConfig({ ...siteConfig, brands });
+                                    }}
+                                  />
+                                </label>
+                                <label>
+                                  Harga / Badge / Tahun
+                                  <input
+                                    value={item.priceOrBadge ?? ''}
+                                    onChange={(e) => {
+                                      const brands = siteConfig.brands.map((b, i) => {
+                                        if (i !== bIdx) return b;
+                                        const showcaseItems = (b.showcaseItems ?? []).map(
+                                          (it, idx) =>
+                                            idx === itemIdx
+                                              ? { ...it, priceOrBadge: e.target.value }
+                                              : it,
+                                        );
+                                        return { ...b, showcaseItems };
+                                      });
+                                      setSiteConfig({ ...siteConfig, brands });
+                                    }}
+                                    placeholder="Rp ... / Live 2026 / Siap Pakai"
+                                  />
+                                </label>
+                                <label>
+                                  Link Detail (Opsional)
+                                  <input
+                                    type="url"
+                                    value={item.linkUrl ?? ''}
+                                    onChange={(e) => {
+                                      const brands = siteConfig.brands.map((b, i) => {
+                                        if (i !== bIdx) return b;
+                                        const showcaseItems = (b.showcaseItems ?? []).map(
+                                          (it, idx) =>
+                                            idx === itemIdx
+                                              ? { ...it, linkUrl: e.target.value }
+                                              : it,
+                                        );
+                                        return { ...b, showcaseItems };
+                                      });
+                                      setSiteConfig({ ...siteConfig, brands });
+                                    }}
+                                    placeholder="https://..."
+                                  />
+                                </label>
+                              </div>
+
+                              <label>
+                                Foto / Preview (URL atau Unggah)
+                                <div className="admin-console__inline-inputs">
+                                  <input
+                                    value={item.imageUrl ?? ''}
+                                    onChange={(e) => {
+                                      const brands = siteConfig.brands.map((b, i) => {
+                                        if (i !== bIdx) return b;
+                                        const showcaseItems = (b.showcaseItems ?? []).map(
+                                          (it, idx) =>
+                                            idx === itemIdx
+                                              ? { ...it, imageUrl: e.target.value }
+                                              : it,
+                                        );
+                                        return { ...b, showcaseItems };
+                                      });
+                                      setSiteConfig({ ...siteConfig, brands });
+                                    }}
+                                    placeholder="/assets/... atau URL gambar"
+                                  />
+                                  <label className="btn btn--outline btn--sm">
+                                    {uploadingKey === `showcase-${bIdx}-${itemIdx}`
+                                      ? 'Mengunggah...'
+                                      : 'Unggah Foto'}
+                                    <input
+                                      type="file"
+                                      accept="image/webp,image/png,image/jpeg,image/svg+xml"
+                                      hidden
+                                      disabled={uploadingKey === `showcase-${bIdx}-${itemIdx}`}
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) handleShowcaseItemImage(bIdx, itemIdx, file);
+                                        e.target.value = '';
+                                      }}
+                                    />
+                                  </label>
+                                </div>
+                              </label>
+
+                              <label>
+                                Tag / Teknologi (pisahkan dengan koma)
+                                <input
+                                  value={(item.tags ?? []).join(', ')}
+                                  onChange={(e) => {
+                                    const tags = e.target.value
+                                      .split(',')
+                                      .map((t) => t.trim())
+                                      .filter(Boolean);
+                                    const brands = siteConfig.brands.map((b, i) => {
+                                      if (i !== bIdx) return b;
+                                      const showcaseItems = (b.showcaseItems ?? []).map(
+                                        (it, idx) => (idx === itemIdx ? { ...it, tags } : it),
+                                      );
+                                      return { ...b, showcaseItems };
+                                    });
+                                    setSiteConfig({ ...siteConfig, brands });
+                                  }}
+                                  placeholder="React, Garansi Toko, QRIS"
+                                />
+                              </label>
+
+                              <label>
+                                Deskripsi
+                                <textarea
+                                  rows={2}
+                                  value={item.description}
+                                  onChange={(e) => {
+                                    const brands = siteConfig.brands.map((b, i) => {
+                                      if (i !== bIdx) return b;
+                                      const showcaseItems = (b.showcaseItems ?? []).map(
+                                        (it, idx) =>
+                                          idx === itemIdx
+                                            ? { ...it, description: e.target.value }
+                                            : it,
+                                      );
+                                      return { ...b, showcaseItems };
+                                    });
+                                    setSiteConfig({ ...siteConfig, brands });
+                                  }}
+                                />
+                              </label>
+
+                              <button
+                                type="button"
+                                className="btn btn--outline btn--sm"
+                                onClick={() => {
+                                  const brands = siteConfig.brands.map((b, i) =>
+                                    i === bIdx
+                                      ? {
+                                          ...b,
+                                          showcaseItems: (b.showcaseItems ?? []).filter(
+                                            (_, idx) => idx !== itemIdx,
+                                          ),
+                                        }
+                                      : b,
+                                  );
+                                  setSiteConfig({ ...siteConfig, brands });
+                                }}
+                              >
+                                <IconTrash />
+                                <span>Hapus Item</span>
+                              </button>
                             </div>
                           ))}
                         </div>
