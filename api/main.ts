@@ -675,7 +675,31 @@ class ApiController implements OnModuleInit {
 class AppModule {}
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { cors: true });
+  const allowedOrigins = new Set([
+    'https://irpointstore.com',
+    'https://www.irpointstore.com',
+    ...(process.env.NODE_ENV === 'production'
+      ? []
+      : [
+          'http://localhost:5173',
+          'http://127.0.0.1:5173',
+          'http://localhost:3001',
+          'http://127.0.0.1:3001',
+        ]),
+  ]);
+  const app = await NestFactory.create(AppModule, {
+    cors: {
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin)) {
+          callback(null, true);
+        } else {
+          callback(null, false);
+        }
+      },
+      methods: ['GET', 'POST', 'PUT', 'DELETE'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    },
+  });
   const server = app.getHttpAdapter().getInstance() as Express;
   server.disable('x-powered-by');
   server.set('trust proxy', 1);
