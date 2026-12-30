@@ -1,8 +1,18 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useContact } from '../context/ContactContext';
 
 export function SiteFooter() {
+  const { pathname } = useLocation();
   const { siteConfig } = useContact();
+  const isKnownPublicRoute =
+    pathname === '/' ||
+    pathname === '/peta-situs' ||
+    pathname === '/sitemap' ||
+    siteConfig.brands.some((b) => b.path === pathname);
+
+  if (!isKnownPublicRoute) {
+    return null;
+  }
 
   return (
     <footer className="site-footer">

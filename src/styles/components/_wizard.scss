@@ -21,6 +21,7 @@
     gap: 8px;
     padding: 8px 16px;
     border-radius: $radius-pill;
+    border: 1px solid transparent;
     font-family: $font-display;
     font-size: 12px;
     font-weight: 700;
@@ -29,12 +30,19 @@
     transition:
       background-color 0.25s ease,
       color 0.25s ease,
+      border-color 0.25s ease,
       transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.25s ease;
 
     &:hover:not(.wizard-nav__item--active) {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.72);
+      color: var(--wizard-brand-color, var(--text-primary));
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(17, 33, 29, 0.12);
+      transform: translateY(-1px);
+
+      .wizard-nav__dot {
+        transform: scale(1.25);
+      }
     }
 
     &:focus-visible {
@@ -42,6 +50,8 @@
     }
 
     &--active {
+      background: var(--wizard-brand-color, $pine-950);
+      color: #ffffff;
       box-shadow: 0 4px 12px rgba(17, 33, 29, 0.16);
       transform: translateY(-1px);
 
@@ -67,6 +77,8 @@
     height: 7px;
     border-radius: 50%;
     flex-shrink: 0;
+    background: var(--wizard-brand-color, $pine-950);
+    transition: transform 0.25s ease;
 
     [data-wizard-brand='store'] & {
       background: $gold-400;

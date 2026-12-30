@@ -1,23 +1,122 @@
 @use '../abstracts/tokens' as *;
+@use '../abstracts/mixins' as *;
 
 .status-page {
-  min-height: calc(100svh - 170px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding-block: #{$header-height + 48px} 64px;
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding-block: 48px;
+  background: var(--surface-paper);
+  overflow: hidden;
 
-  strong {
-    font-family: $font-display;
-    font-weight: 800;
-    font-size: clamp(92px, 16vw, 200px);
-    line-height: 1;
-    color: var(--brand-primary);
+  &__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
   }
 
-  h1 {
-    font-size: clamp(26px, 3.6vw, 46px);
-    margin: 12px 0 28px;
+  &__mountains {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    height: 54%;
+    object-fit: cover;
+    object-position: center top;
+    opacity: 0.42;
+  }
+
+  &__mist {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    height: 30%;
+    object-fit: cover;
+    opacity: 0.85;
+  }
+
+  &__wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+  }
+
+  &__card {
+    width: min(580px, 100%);
+    padding: 36px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border-paper);
+    box-shadow:
+      0 8px 0 -2px var(--surface-layer),
+      var(--shadow-paper-lg);
+
+    @include mq($bp-mobile) {
+      padding: 26px 22px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      line-height: 1.2;
+      margin: 8px 0 12px;
+    }
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  &__monogram {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: $pine-950;
+    color: $gold-400;
+    font-family: $font-display;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  &__pill {
+    padding: 5px 12px;
+    border-radius: $radius-pill;
+    font-family: $font-display;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+  }
+
+  &__code {
+    display: block;
+    font-family: $font-display;
+    font-weight: 800;
+    font-size: clamp(76px, 14vw, 128px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 6px;
+  }
+
+  &__desc {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.65;
+    margin-bottom: 26px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 }

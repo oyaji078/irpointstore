@@ -3,10 +3,10 @@
 
 // Static Paper-Cut split login screen (zero animations)
 .admin-login {
-  min-height: calc(100svh - 90px);
+  min-height: 100svh;
   display: grid;
   place-items: center;
-  padding-block: #{$header-height + 36px} 56px;
+  padding-block: 36px 56px;
 
   &__frame {
     width: min(920px, 100%);
@@ -128,8 +128,8 @@
 
 // Redesigned Paper-Cut Admin Console (Sidebar + Workspace)
 .admin-console {
-  min-height: calc(100svh - 90px);
-  padding-block: #{$header-height + 28px} 64px;
+  min-height: 100svh;
+  padding-block: 28px 64px;
 
   &__shell {
     display: grid;
@@ -145,7 +145,7 @@
   &__sidebar {
     @include paper-layer(var(--shadow-paper-sm));
     position: sticky;
-    top: #{$header-height + 20px};
+    top: 24px;
     padding: 20px;
     border-radius: 16px;
     display: grid;
@@ -261,16 +261,45 @@
   }
 
   &__toast {
-    padding: 9px 14px;
-    border-radius: $radius-sm;
-    background: #e2f2ec;
-    border: 1px solid rgba(14, 122, 95, 0.28);
-    color: $pine-950;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 220;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(420px, calc(100vw - 32px));
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: $pine-950;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
     font-size: 13px;
     font-weight: 600;
+    box-shadow: 0 16px 36px -8px rgba(17, 33, 29, 0.35);
+
+    button {
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 2px;
+
+      &:hover {
+        color: #ffffff;
+      }
+    }
 
     &--inline {
+      position: static;
+      max-width: 100%;
       margin-top: 16px;
+      background: #e2f2ec;
+      border-color: rgba(14, 122, 95, 0.28);
+      color: $pine-950;
+      box-shadow: none;
     }
   }
 
@@ -648,7 +677,7 @@
 
 .admin-modal {
   width: min(560px, 100%);
-  max-height: 86svh;
+  max-height: 88svh;
   overflow-y: auto;
   border-radius: 16px;
   background: var(--surface-card);
@@ -657,6 +686,19 @@
   padding: 24px;
   display: grid;
   gap: 16px;
+
+  &--wide {
+    width: min(820px, 100%);
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-paper);
+  }
 
   &__head {
     display: flex;

@@ -8,6 +8,11 @@ export function SiteHeader() {
   const { pathname } = useLocation();
   const { siteConfig } = useContact();
   const activeBrand: BrandId | undefined = siteConfig.brands.find((b) => b.path === pathname)?.id;
+  const isKnownPublicRoute =
+    pathname === '/' ||
+    pathname === '/peta-situs' ||
+    pathname === '/sitemap' ||
+    Boolean(activeBrand);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -21,6 +26,10 @@ export function SiteHeader() {
       window.removeEventListener('scroll', onScroll);
     };
   }, [pathname]);
+
+  if (!isKnownPublicRoute) {
+    return null;
+  }
 
   return (
     <header className={scrolled ? 'site-header site-header--scrolled' : 'site-header'}>

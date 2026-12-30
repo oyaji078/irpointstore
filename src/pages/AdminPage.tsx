@@ -170,6 +170,12 @@ export default function AdminPage() {
     setStatus('Sesi admin diakhiri.');
   };
 
+  useEffect(() => {
+    if (!status || !token) return;
+    const timer = window.setTimeout(() => setStatus(''), 4500);
+    return () => window.clearTimeout(timer);
+  }, [status, token]);
+
   const persistConfig = async (
     nextConfig: SiteConfig,
     message = 'Perubahan tersimpan ke database.',
@@ -588,12 +594,20 @@ export default function AdminPage() {
               <p className="eyebrow">IRPOINT ADMIN DASHBOARD</p>
               <h1>{navItems.find((n) => n.key === tab)?.label}</h1>
             </div>
-            {status && (
-              <div className="admin-console__toast" role="status">
-                {status}
-              </div>
-            )}
           </header>
+
+          {status && (
+            <div className="admin-console__toast" role="status" aria-live="polite">
+              <span>{status}</span>
+              <button
+                type="button"
+                aria-label="Tutup notifikasi"
+                onClick={() => setStatus('')}
+              >
+                <IconClose />
+              </button>
+            </div>
+          )}
 
           {tab === 'overview' && (
             <div className="admin-console__overview">
@@ -864,22 +878,30 @@ export default function AdminPage() {
               </div>
 
               {editingBrandIdx !== null && siteConfig.brands[editingBrandIdx] && (
-                <form className="admin-console__editor" onSubmit={handleSaveForm}>
-                  {(() => {
-                    const bIdx = editingBrandIdx;
-                    const brand = siteConfig.brands[bIdx];
-                    return (
-                      <>
-                        <div className="admin-table-head">
-                          <h3>Edit: {brand.name}</h3>
-                          <button
-                            type="button"
-                            className="admin-icon-btn"
-                            onClick={() => setEditingBrandIdx(null)}
-                          >
-                            <IconClose />
-                          </button>
-                        </div>
+                <div
+                  className="admin-modal-backdrop"
+                  onClick={() => setEditingBrandIdx(null)}
+                >
+                  <form
+                    className="admin-modal admin-modal--wide admin-console__editor"
+                    onSubmit={handleSaveForm}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {(() => {
+                      const bIdx = editingBrandIdx;
+                      const brand = siteConfig.brands[bIdx];
+                      return (
+                        <>
+                          <div className="admin-modal__head">
+                            <h3>Edit Lini Usaha: {brand.name}</h3>
+                            <button
+                              type="button"
+                              className="admin-icon-btn"
+                              onClick={() => setEditingBrandIdx(null)}
+                            >
+                              <IconClose />
+                            </button>
+                          </div>
 
                         <div className="admin-console__grid-2">
                           <label>
@@ -1333,13 +1355,23 @@ export default function AdminPage() {
                           ))}
                         </div>
 
-                        <button className="btn btn--primary" type="submit" disabled={saving}>
-                          {saving ? 'Menyimpan...' : 'Simpan perubahan usaha'}
-                        </button>
-                      </>
-                    );
-                  })()}
-                </form>
+                          <div className="admin-modal__foot">
+                            <button
+                              type="button"
+                              className="btn btn--outline"
+                              onClick={() => setEditingBrandIdx(null)}
+                            >
+                              Tutup
+                            </button>
+                            <button className="btn btn--primary" type="submit" disabled={saving}>
+                              {saving ? 'Menyimpan...' : 'Simpan perubahan usaha'}
+                            </button>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </form>
+                </div>
               )}
             </div>
           )}
@@ -1873,54 +1905,72 @@ export default function AdminPage() {
               </div>
 
               {editingFaqIdx !== null && siteConfig.faqs[editingFaqIdx] && (
-                <form className="admin-console__editor" onSubmit={handleSaveForm}>
-                  {(() => {
-                    const idx = editingFaqIdx;
-                    const faq = siteConfig.faqs[idx];
-                    return (
-                      <>
-                        <div className="admin-table-head">
-                          <h3>Edit FAQ 0{idx + 1}</h3>
-                          <button
-                            type="button"
-                            className="admin-icon-btn"
-                            onClick={() => setEditingFaqIdx(null)}
-                          >
-                            <IconClose />
-                          </button>
-                        </div>
-                        <label>
-                          Pertanyaan
-                          <input
-                            value={faq.question}
-                            onChange={(e) => {
-                              const faqs = siteConfig.faqs.map((f, i) =>
-                                i === idx ? { ...f, question: e.target.value } : f,
-                              );
-                              setSiteConfig({ ...siteConfig, faqs });
-                            }}
-                          />
-                        </label>
-                        <label>
-                          Jawaban
-                          <textarea
-                            rows={3}
-                            value={faq.answer}
-                            onChange={(e) => {
-                              const faqs = siteConfig.faqs.map((f, i) =>
-                                i === idx ? { ...f, answer: e.target.value } : f,
-                              );
-                              setSiteConfig({ ...siteConfig, faqs });
-                            }}
-                          />
-                        </label>
-                        <button className="btn btn--primary" type="submit" disabled={saving}>
-                          {saving ? 'Menyimpan...' : 'Simpan FAQ'}
-                        </button>
-                      </>
-                    );
-                  })()}
-                </form>
+                <div
+                  className="admin-modal-backdrop"
+                  onClick={() => setEditingFaqIdx(null)}
+                >
+                  <form
+                    className="admin-modal admin-console__editor"
+                    onSubmit={handleSaveForm}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {(() => {
+                      const idx = editingFaqIdx;
+                      const faq = siteConfig.faqs[idx];
+                      return (
+                        <>
+                          <div className="admin-modal__head">
+                            <h3>Edit FAQ 0{idx + 1}</h3>
+                            <button
+                              type="button"
+                              className="admin-icon-btn"
+                              onClick={() => setEditingFaqIdx(null)}
+                            >
+                              <IconClose />
+                            </button>
+                          </div>
+                          <label>
+                            Pertanyaan
+                            <input
+                              value={faq.question}
+                              onChange={(e) => {
+                                const faqs = siteConfig.faqs.map((f, i) =>
+                                  i === idx ? { ...f, question: e.target.value } : f,
+                                );
+                                setSiteConfig({ ...siteConfig, faqs });
+                              }}
+                            />
+                          </label>
+                          <label>
+                            Jawaban
+                            <textarea
+                              rows={4}
+                              value={faq.answer}
+                              onChange={(e) => {
+                                const faqs = siteConfig.faqs.map((f, i) =>
+                                  i === idx ? { ...f, answer: e.target.value } : f,
+                                );
+                                setSiteConfig({ ...siteConfig, faqs });
+                              }}
+                            />
+                          </label>
+                          <div className="admin-modal__foot">
+                            <button
+                              type="button"
+                              className="btn btn--outline"
+                              onClick={() => setEditingFaqIdx(null)}
+                            >
+                              Tutup
+                            </button>
+                            <button className="btn btn--primary" type="submit" disabled={saving}>
+                              {saving ? 'Menyimpan...' : 'Simpan FAQ'}
+                            </button>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </form>
+                </div>
               )}
             </div>
           )}

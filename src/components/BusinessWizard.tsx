@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useContact } from '../context/ContactContext';
 import type { BrandId } from '../data/brands';
@@ -18,6 +19,7 @@ export function BusinessWizard({ active }: BusinessWizardProps) {
             key={brand.id}
             to={brand.path}
             data-wizard-brand={brand.id}
+            style={{ '--wizard-brand-color': brand.themeColor || '#0c342c' } as CSSProperties}
             className={
               isActive ? 'wizard-nav__item wizard-nav__item--active' : 'wizard-nav__item'
             }
