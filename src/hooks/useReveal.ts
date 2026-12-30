@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
+// Lightweight once-only IntersectionObserver (unobserves immediately after reveal for 60fps scroll)
 export function useReveal(): void {
   const { pathname } = useLocation();
 
@@ -11,10 +12,13 @@ export function useReveal(): void {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          entry.target.classList.toggle('is-visible', entry.isIntersecting);
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -16px 0px' },
+      { threshold: 0.08 },
     );
 
     for (const node of nodes) {

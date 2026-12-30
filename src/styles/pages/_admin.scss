@@ -1,6 +1,131 @@
 @use '../abstracts/tokens' as *;
 @use '../abstracts/mixins' as *;
 
+// Static Paper-Cut split login screen (zero animations)
+.admin-login {
+  min-height: calc(100svh - 90px);
+  display: grid;
+  place-items: center;
+  padding-block: #{$header-height + 36px} 56px;
+
+  &__frame {
+    width: min(920px, 100%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--surface-card);
+    border: 1px solid var(--border-paper);
+    box-shadow:
+      0 8px 0 -2px var(--surface-layer),
+      var(--shadow-paper-lg);
+
+    @include mq($bp-mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__visual {
+    position: relative;
+    min-height: 440px;
+    background: linear-gradient(180deg, #ece9e2 0%, #e1ddd4 100%);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+
+    @include mq($bp-mobile) {
+      min-height: 240px;
+    }
+  }
+
+  &__sun,
+  &__mountains {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  &__sun {
+    z-index: 1;
+  }
+
+  &__mountains {
+    z-index: 3;
+  }
+
+  &__mascot {
+    position: relative;
+    z-index: 2;
+    max-height: 76%;
+    width: auto;
+    object-fit: contain;
+  }
+
+  &__badge {
+    position: absolute;
+    z-index: 4;
+    bottom: 18px;
+    left: 18px;
+    padding: 7px 14px;
+    border-radius: $radius-pill;
+    background: $pine-950;
+    color: $gold-400;
+    font-family: $font-display;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__panel {
+    padding: 44px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    h1 {
+      font-size: clamp(28px, 3vw, 38px);
+      margin: 10px 0 8px;
+    }
+
+    @include mq($bp-mobile) {
+      padding: 28px 22px;
+    }
+  }
+
+  &__subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+  }
+
+  &__form {
+    display: grid;
+    gap: 16px;
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: $radius-sm;
+      background: var(--surface-paper);
+    }
+
+    .btn {
+      margin-top: 6px;
+      width: 100%;
+    }
+  }
+}
+
 .admin-page {
   min-height: 70vh;
   padding-block: #{$header-height + 56px} 72px;

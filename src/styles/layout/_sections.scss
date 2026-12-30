@@ -58,106 +58,62 @@
   }
 }
 
-// GPU-lightweight reveal system (Fade, Slide, Zoom, Text Mask, Rotate/Flip)
+// Fast, lightweight GPU reveal (opacity + translate3d only, zero clip-path or scroll-timeline lag)
 $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 32px, 0);
-  transition:
-    opacity 0.72s $ease-out-expo,
-    transform 0.72s $ease-out-expo,
-    clip-path 0.76s $ease-out-expo;
-
-  &.is-visible {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg);
-  }
-}
-
-// 1. Fade In / Fade Out
-[data-reveal='fade'] {
-  transform: none;
-}
-
-// 2. Slide In (left, right, up, down)
-[data-reveal='slide-left'] {
-  transform: translate3d(-48px, 0, 0);
-}
-
-[data-reveal='slide-right'] {
-  transform: translate3d(48px, 0, 0);
-}
-
-[data-reveal='slide-down'] {
-  transform: translate3d(0, -32px, 0);
-}
-
-// 3. Zoom In / Zoom Out
-[data-reveal='zoom-in'] {
-  transform: scale3d(0.88, 0.88, 1);
-}
-
-[data-reveal='zoom-out'] {
-  transform: scale3d(1.08, 1.08, 1);
-}
-
-// 4. Text Reveal / Masking (emerges cleanly from behind baseline mask)
-[data-reveal='mask'] {
-  opacity: 0;
-  clip-path: inset(0 0 100% 0);
   transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.55s $ease-out-expo,
+    transform 0.55s $ease-out-expo;
 
   &.is-visible {
     opacity: 1;
-    clip-path: inset(0 0 0% 0);
     transform: translate3d(0, 0, 0);
   }
 }
 
-// 5. Rotate / Flip (3D perspective subtle flip)
+[data-reveal='fade'] {
+  transform: none;
+}
+
+[data-reveal='slide-left'] {
+  transform: translate3d(-36px, 0, 0);
+}
+
+[data-reveal='slide-right'] {
+  transform: translate3d(36px, 0, 0);
+}
+
+[data-reveal='slide-down'] {
+  transform: translate3d(0, -24px, 0);
+}
+
+[data-reveal='zoom-in'] {
+  transform: scale3d(0.94, 0.94, 1);
+}
+
+[data-reveal='zoom-out'] {
+  transform: scale3d(1.04, 1.04, 1);
+}
+
+[data-reveal='mask'] {
+  transform: translate3d(0, 18px, 0);
+}
+
 [data-reveal='flip'] {
-  transform: perspective(900px) rotateX(18deg) translate3d(0, 28px, 0);
-  transform-origin: top center;
+  transform: translate3d(0, 22px, 0);
 }
 
 [data-reveal-delay='1'] {
-  transition-delay: 80ms;
+  transition-delay: 60ms;
 }
 
 [data-reveal-delay='2'] {
-  transition-delay: 160ms;
+  transition-delay: 120ms;
 }
 
 [data-reveal-delay='3'] {
-  transition-delay: 240ms;
-}
-
-// Native Chrome/Edge scroll-driven subtle Zoom In/Out & Fade on view()
-@supports (animation-timeline: view()) {
-  @keyframes scroll-zoom-stage {
-    0% {
-      transform: scale3d(0.95, 0.95, 1);
-      opacity: 0.72;
-    }
-    28% {
-      transform: scale3d(1, 1, 1);
-      opacity: 1;
-    }
-    85% {
-      transform: scale3d(1, 1, 1);
-      opacity: 1;
-    }
-    100% {
-      transform: scale3d(0.97, 0.97, 1);
-      opacity: 0.85;
-    }
-  }
-
-  .brand-visual,
-  .ecosystem-grid {
-    animation: scroll-zoom-stage linear both;
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
-  }
+  transition-delay: 180ms;
 }

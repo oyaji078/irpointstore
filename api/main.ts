@@ -6,7 +6,7 @@ import type { Express, Request, Response, NextFunction } from 'express';
 import express from 'express';
 import mysql from 'mysql2/promise';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
 
 type Contact = { whatsapp: string; email: string; telegram: string };
@@ -23,12 +23,31 @@ type MessageRecord = {
   message: string;
   createdAt: string;
 };
+type UserRecord = {
+  username: string;
+  passwordHash: string;
+};
 
 const dataDir = join(process.cwd(), 'data');
 const configPath = join(dataDir, 'config.json');
 const messagesPath = join(dataDir, 'messages.json');
-const sessions = new Set<string>();
+const usersPath = join(dataDir, 'users.json');
+const sessions = new Map<string, string>();
 const defaultContact: Contact = { whatsapp: '', email: '', telegram: '' };
+
+function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString('hex');
+  const derived = scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password: string, stored: string): boolean {
+  const [salt, hashHex] = stored.split(':');
+  if (!salt || !hashHex) return false;
+  const derived = scryptSync(password, salt, 64);
+  const expected = Buffer.from(hashHex, 'hex');
+  return derived.length === expected.length && timingSafeEqual(derived, expected);
+}
 
 function readJson<T>(path: string, fallback: T): T {
   try {
@@ -43,9 +62,11 @@ function saveJson(path: string, value: unknown) {
   writeFileSync(path, JSON.stringify(value, null, 2));
 }
 
-function checkAuth(header?: string) {
+function checkAuth(header?: string): string {
   const token = header?.replace(/^Bearer /, '');
-  if (!token || !sessions.has(token)) throw new HttpException('Unauthorized', 401);
+  const username = token ? sessions.get(token) : undefined;
+  if (!username) throw new HttpException('Unauthorized', 401);
+  return username;
 }
 
 let pool: mysql.Pool | null = null;
@@ -72,24 +93,47 @@ function createMysqlPool(): mysql.Pool | null {
 class ApiController implements OnModuleInit {
   async onModuleInit() {
     pool = createMysqlPool();
-    if (!pool) return;
+    if (pool) {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS site_config (
+          id INT PRIMARY KEY,
+          payload LONGTEXT NOT NULL,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        )
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS contact_messages (
+          id VARCHAR(64) PRIMARY KEY,
+          name VARCHAR(255) NOT NULL,
+          contact VARCHAR(255) NOT NULL,
+          message TEXT NOT NULL,
+          created_at VARCHAR(64) NOT NULL
+        )
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS admin_users (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          username VARCHAR(80) NOT NULL UNIQUE,
+          password_hash VARCHAR(255) NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
 
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS site_config (
-        id INT PRIMARY KEY,
-        payload LONGTEXT NOT NULL,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-      )
-    `);
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS contact_messages (
-        id VARCHAR(64) PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        contact VARCHAR(255) NOT NULL,
-        message TEXT NOT NULL,
-        created_at VARCHAR(64) NOT NULL
-      )
-    `);
+      const [rows] = await pool.query<mysql.RowDataPacket[]>(
+        'SELECT COUNT(*) AS total FROM admin_users',
+      );
+      if (Number(rows[0]?.total ?? 0) === 0) {
+        await pool.query(
+          'INSERT INTO admin_users (username, password_hash) VALUES (?, ?)',
+          ['admin', hashPassword('admin123')],
+        );
+      }
+    } else {
+      const users = readJson<UserRecord[]>(usersPath, []);
+      if (users.length === 0) {
+        saveJson(usersPath, [{ username: 'admin', passwordHash: hashPassword('admin123') }]);
+      }
+    }
   }
 
   @Get('config')
@@ -148,12 +192,61 @@ class ApiController implements OnModuleInit {
   }
 
   @Post('admin/login')
-  login(@Body() body: { password?: string }) {
-    const secret = process.env.IRPOINT_ADMIN_PASSWORD;
-    if (!secret || body.password !== secret) throw new HttpException('Forbidden', 403);
+  async login(@Body() body: { username?: string; password?: string }) {
+    const username = typeof body.username === 'string' ? body.username.trim() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!username || !password) throw new HttpException('Forbidden', 403);
+
+    let storedHash: string | null = null;
+    if (pool) {
+      const [rows] = await pool.query<mysql.RowDataPacket[]>(
+        'SELECT password_hash FROM admin_users WHERE username = ? LIMIT 1',
+        [username],
+      );
+      if (rows[0]?.password_hash) {
+        storedHash = String(rows[0].password_hash);
+      }
+    } else {
+      const users = readJson<UserRecord[]>(usersPath, []);
+      const found = users.find((u) => u.username === username);
+      storedHash = found?.passwordHash ?? null;
+    }
+
+    if (!storedHash || !verifyPassword(password, storedHash)) {
+      throw new HttpException('Forbidden', 403);
+    }
+
     const token = randomUUID();
-    sessions.add(token);
-    return { token };
+    sessions.set(token, username);
+    return { token, username };
+  }
+
+  @Put('admin/password')
+  async updatePassword(
+    @Headers('authorization') auth: string | undefined,
+    @Body() body: { newPassword?: string },
+  ) {
+    const username = checkAuth(auth);
+    const nextPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+    if (nextPassword.length < 6 || nextPassword.length > 100) {
+      throw new HttpException('Password minimal 6 karakter', 400);
+    }
+    const nextHash = hashPassword(nextPassword);
+
+    if (pool) {
+      await pool.query('UPDATE admin_users SET password_hash = ? WHERE username = ?', [
+        nextHash,
+        username,
+      ]);
+    } else {
+      const users = readJson<UserRecord[]>(usersPath, []);
+      const updated = users.map((u) =>
+        u.username === username ? { ...u, passwordHash: nextHash } : u,
+      );
+      saveJson(usersPath, updated);
+    }
+
+    return { ok: true };
   }
 
   @Put('admin/config')

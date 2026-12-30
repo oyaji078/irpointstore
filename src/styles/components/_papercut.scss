@@ -41,14 +41,9 @@
     }
   }
 
-  // Note: Paper-cut artworks already contain natural baked shadows.
-  // Avoiding CSS filter: drop-shadow() on full-canvas layers keeps 60fps on integrated GPUs.
+  // Lightweight static paper-cut layers (no heavy scroll-driven full-canvas re-rasterization)
   &__layer--sun {
-    animation: diorama-enter-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-
-    img {
-      transform: translate3d(0, calc(var(--scroll-p, 0) * 64px), 0);
-    }
+    animation: diorama-enter-fade 0.6s ease-out both;
   }
 
   &__layer--clouds {
@@ -60,24 +55,11 @@
     animation: cloud-loop-b 64s linear infinite -26s;
   }
 
-  &__layer--mountains {
-    animation: diorama-enter-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-
-    img {
-      transform: translate3d(0, calc(var(--scroll-p, 0) * 32px), 0);
-    }
-  }
-
+  &__layer--mountains,
   &__layer--bridge,
-  &__layer--mist {
-    animation: diorama-enter-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
-  }
-
+  &__layer--mist,
   &__layer--trees {
-    transform-origin: bottom center;
-    animation:
-      diorama-enter-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both,
-      tree-sway 9s ease-in-out 1s infinite;
+    animation: diorama-enter-fade 0.7s ease-out both;
   }
 
   // Mascot positioned in center of Red Sun (pure transform + opacity only)
@@ -296,71 +278,7 @@
   }
 }
 
-// Native Chrome/Edge off-main-thread GPU Scroll-Driven Animations
-@supports (animation-timeline: scroll()) {
-  @keyframes scroll-parallax-sun {
-    from {
-      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-    }
-    to {
-      transform: translate3d(0, 150px, 0) scale3d(0.9, 0.9, 1);
-    }
-  }
-
-  @keyframes scroll-parallax-mountains {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(0, 64px, 0);
-    }
-  }
-
-  @keyframes scroll-parallax-hero-typo {
-    from {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      opacity: 0.15;
-      transform: translate3d(0, -36px, 0);
-    }
-  }
-
-  @keyframes view-drift-in {
-    from {
-      transform: translate3d(48px, 24px, 0);
-    }
-    to {
-      transform: translate3d(-24px, -12px, 0);
-    }
-  }
-
-  .papercut-diorama__layer--sun img {
-    animation: scroll-parallax-sun linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0px 850px;
-  }
-
-  .papercut-diorama__layer--mountains img {
-    animation: scroll-parallax-mountains linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0px 850px;
-  }
-
-  .papercut-diorama__content {
-    animation: scroll-parallax-hero-typo linear both;
-    animation-timeline: scroll(root);
-    animation-range: 120px 680px;
-  }
-
-  .ecosystem-section__ornament img,
-  .papercut-band__clouds img {
-    animation: view-drift-in linear both;
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
-  }
-}
+// Zero scroll-timeline on full-canvas images so scroll stays 60fps on every device.
 
 // Layered Paper-Cut Wave Divider between sections
 .paper-wave {
