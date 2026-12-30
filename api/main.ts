@@ -232,7 +232,14 @@ async function bootstrap() {
 
   if (distDir) {
     const server = app.getHttpAdapter().getInstance() as Express;
-    server.use(express.static(distDir));
+    server.use(
+      '/assets',
+      express.static(join(distDir, 'assets'), {
+        maxAge: '365d',
+        immutable: true,
+      }),
+    );
+    server.use(express.static(distDir, { maxAge: '1h' }));
     server.use((req: Request, res: Response, next: NextFunction) => {
       if (req.method !== 'GET' || req.path.startsWith('/api')) {
         return next();

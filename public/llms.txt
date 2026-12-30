@@ -1,15 +1,28 @@
 # IRPoint Store — Ekosistem Digital
 
-> Ekosistem digital Indonesia yang menaungi IRPoint Store, Sikuota, dan IRPoint Works.
+> Ekosistem digital Indonesia yang menaungi tiga unit usaha: IRPoint Store (perangkat kerja), Sikuota (kuota internet & QRIS), dan IRPoint Works (website & otomasi bisnis).
+> Pembaruan terakhir: 2026-12-30
 
-## Ringkasan Usaha
-- **Website**: https://irpointstore.com
-- **IRPoint Store** (`/irpoint-store`): Penyedia laptop pilihan, aksesori kerja, dan konsultasi perangkat sesuai kebutuhan kerja & studi.
-- **Sikuota** (`/sikuota`): Bagian dari IRPoint Store untuk layanan kuota internet praktis dengan pembayaran QRIS dan pemesanan melalui chat.
-- **IRPoint Works** (`/irpoint-works`): Studio teknologi bagian dari IRPoint Store untuk pembuatan website, sistem digital, otomasi bisnis, dan integrasi API/bot.
+## Identitas Entitas
+- **Nama Resmi**: IRPoint Store (IRPoint)
+- **Domain Resmi**: https://irpointstore.com
+- **Bahasa**: Bahasa Indonesia (`id-ID`)
+- **Repositori Resmi**: https://github.com/oyaji078/irpointstore
 
-## Navigasi Utama
+## Lini Usaha Utama
+1. **IRPoint Store** (`https://irpointstore.com/irpoint-store`)
+   - Fokus: Laptop pilihan, aksesori kerja, dan konsultasi perangkat sesuai kebutuhan kerja maupun studi.
+2. **Sikuota** (`https://irpointstore.com/sikuota`)
+   - Status: Part of IRPoint Store.
+   - Fokus: Layanan kuota internet praktis dengan pembayaran QRIS dan alur pemesanan langsung melalui chat.
+3. **IRPoint Works** (`https://irpointstore.com/irpoint-works`)
+   - Status: Part of IRPoint Store.
+   - Fokus: Studio teknologi untuk pembuatan website, sistem internal, bot, integrasi API, dan otomasi bisnis.
+
+## Peta Navigasi Publik
 - [Beranda](https://irpointstore.com/)
 - [IRPoint Store](https://irpointstore.com/irpoint-store)
 - [Sikuota](https://irpointstore.com/sikuota)
 - [IRPoint Works](https://irpointstore.com/irpoint-works)
+- [Peta Situs](https://irpointstore.com/peta-situs)
+- [XML Sitemap](https://irpointstore.com/sitemap.xml)

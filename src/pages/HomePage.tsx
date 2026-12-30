@@ -185,6 +185,99 @@ export function HomePage() {
 
       <PaperWave
         fillMid="rgba(225, 221, 212, 0.45)"
+        fillFront="var(--surface-paper)"
+      />
+
+      <section className="section aeo-section" aria-labelledby="faq-heading">
+        <div className="shell">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow" data-reveal="fade">
+                03 / RINGKASAN &amp; TANYA JAWAB
+              </p>
+              <h2 id="faq-heading" data-reveal="mask">
+                Informasi cepat <em>ekosistem IRPoint.</em>
+              </h2>
+              <p className="aeo-section__meta">
+                Diperbarui <time dateTime="2026-12-30">30 Desember 2026</time> · IRPoint Store
+              </p>
+            </div>
+            <p data-reveal="slide-right">
+              Perbandingan fokus layanan dan jawaban singkat untuk membantu Anda memilih unit usaha
+              yang tepat.
+            </p>
+          </div>
+
+          <div className="aeo-section__table-wrap" data-reveal="zoom-in">
+            <table className="aeo-section__table">
+              <thead>
+                <tr>
+                  <th>Unit Usaha</th>
+                  <th>Fokus Utama</th>
+                  <th>Layanan</th>
+                  <th>Alur Pemesanan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>IRPoint Store</strong>
+                  </td>
+                  <td>Perangkat keras &amp; kerja</td>
+                  <td>Laptop pilihan, aksesori kerja, konsultasi perangkat</td>
+                  <td>Konsultasi spesifikasi &amp; pemesanan langsung</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Sikuota</strong>
+                  </td>
+                  <td>Kebutuhan kuota digital</td>
+                  <td>Kuota internet, pembayaran QRIS, pesan via chat</td>
+                  <td>Pilih paket, bayar QRIS, proses via chat</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>IRPoint Works</strong>
+                  </td>
+                  <td>Studio teknologi &amp; sistem</td>
+                  <td>Website &amp; sistem, otomasi bisnis, integrasi API/bot</td>
+                  <td>Diskusi kebutuhan, perancangan, implementasi</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="aeo-section__faq-grid">
+            <article className="aeo-section__faq-item" data-reveal="flip" data-reveal-delay="1">
+              <h3>Apa saja layanan dalam ekosistem IRPoint Store?</h3>
+              <p>
+                IRPoint Store menaungi tiga unit usaha: IRPoint Store untuk laptop dan aksesori kerja
+                terkurasi, Sikuota untuk layanan kuota internet berbasis QRIS dan chat, serta
+                IRPoint Works untuk pengembangan website, integrasi sistem, dan otomasi bisnis.
+              </p>
+            </article>
+            <article className="aeo-section__faq-item" data-reveal="flip" data-reveal-delay="2">
+              <h3>Bagaimana cara memesan layanan kuota di Sikuota?</h3>
+              <p>
+                Pemesanan di Sikuota cukup dilakukan dalam tiga langkah: pilih paket kuota internet
+                melalui chat, lakukan pembayaran dengan QRIS sesuai nominal tagihan, lalu tunggu
+                konfirmasi pemrosesan pesanan secara otomatis.
+              </p>
+            </article>
+            <article className="aeo-section__faq-item" data-reveal="flip" data-reveal-delay="3">
+              <h3>Apakah IRPoint Works menerima pembuatan website dan otomasi?</h3>
+              <p>
+                Ya. IRPoint Works merancang website company profile, aplikasi web khusus, bot
+                layanan, integrasi API, serta otomasi alur kerja bisnis yang terhubung dengan
+                kebutuhan operasional Anda.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <PaperWave
+        fillMid="rgba(225, 221, 212, 0.45)"
         fillFront="var(--brand-layer, var(--surface-layer))"
       />
 

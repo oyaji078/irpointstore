@@ -4,28 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c342c" />
+    <meta name="author" content="IRPoint Store" />
     <meta
       name="description"
       content="IRPoint Store — Ekosistem digital yang menaungi IRPoint Store (laptop & perangkat kerja), Sikuota (kuota internet & QRIS), serta IRPoint Works (website & otomasi bisnis)."
     />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://irpointstore.com" />
+
+    <!-- Open Graph / Social Link Preview -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="IRPoint Store" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:title" content="IRPoint Store — Ekosistem Digital" />
     <meta
       property="og:description"
-      content="Tiga bidang usaha dalam satu ekosistem: IRPoint Store, Sikuota, dan IRPoint Works."
+      content="Tiga bidang usaha dalam satu ekosistem: IRPoint Store (perangkat kerja), Sikuota (kuota & QRIS), dan IRPoint Works (website & otomasi)."
     />
     <meta property="og:url" content="https://irpointstore.com" />
     <meta property="og:image" content="https://irpointstore.com/assets/maskotir.webp" />
+    <meta property="og:image:width" content="600" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:image:alt" content="Maskot resmi ekosistem digital IRPoint Store" />
+
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="IRPoint Store — Ekosistem Digital" />
     <meta
       name="twitter:description"
       content="Tiga bidang usaha dalam satu ekosistem: IRPoint Store, Sikuota, dan IRPoint Works."
     />
+    <meta name="twitter:image" content="https://irpointstore.com/assets/maskotir.webp" />
+
     <link rel="icon" type="image/webp" href="/assets/maskotir.webp" />
     <title>IRPoint Store — Ekosistem Digital</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,9 +52,19 @@
             "@type": "Organization",
             "@id": "https://irpointstore.com/#organization",
             "name": "IRPoint Store",
+            "alternateName": "IRPoint",
             "url": "https://irpointstore.com",
-            "logo": "https://irpointstore.com/assets/maskotir.webp",
-            "description": "Ekosistem digital yang menaungi IRPoint Store, Sikuota, dan IRPoint Works.",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://irpointstore.com/assets/maskotir.webp",
+              "width": 600,
+              "height": 900
+            },
+            "description": "Ekosistem digital Indonesia yang menaungi IRPoint Store (perangkat kerja), Sikuota (layanan kuota & QRIS), dan IRPoint Works (pengembangan website & otomasi bisnis).",
+            "areaServed": "ID",
+            "sameAs": [
+              "https://github.com/oyaji078/irpointstore"
+            ],
             "subOrganization": [
               {
                 "@type": "Store",
@@ -72,7 +92,33 @@
             "url": "https://irpointstore.com",
             "name": "IRPoint Store",
             "inLanguage": "id-ID",
+            "dateModified": "2026-12-30",
             "publisher": { "@id": "https://irpointstore.com/#organization" }
+          },
+          {
+            "@type": "HowTo",
+            "name": "Cara Memesan Layanan Kuota Digital di Sikuota",
+            "description": "Langkah praktis memesan kuota internet melalui Sikuota bagian dari IRPoint Store.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Pilih layanan kuota",
+                "text": "Pilih paket kuota internet yang sesuai kebutuhan melalui chat."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Bayar dengan QRIS",
+                "text": "Pindai kode QRIS dan bayar persis sesuai nominal tagihan menggunakan bank atau e-wallet."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Konfirmasi otomatis",
+                "text": "Pesanan langsung diproses melalui chat setelah pembayaran terkonfirmasi."
+              }
+            ]
           },
           {
             "@type": "FAQPage",
@@ -82,7 +128,7 @@
                 "name": "Apa saja layanan dalam ekosistem IRPoint Store?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "IRPoint menaungi tiga lini usaha: IRPoint Store untuk laptop dan perangkat kerja, Sikuota untuk kuota internet berbasis QRIS dan chat, serta IRPoint Works untuk pembuatan website dan otomasi bisnis."
+                  "text": "IRPoint Store menaungi tiga unit usaha: IRPoint Store untuk laptop dan aksesori kerja terkurasi, Sikuota untuk layanan kuota internet berbasis QRIS dan chat, serta IRPoint Works untuk pengembangan website, integrasi sistem, dan otomasi bisnis."
                 }
               },
               {
@@ -90,7 +136,7 @@
                 "name": "Bagaimana cara memesan layanan kuota di Sikuota?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Pilih layanan kuota yang dibutuhkan, lakukan pembayaran menggunakan QRIS sesuai nominal, dan konfirmasi pesanan melalui chat."
+                  "text": "Pemesanan di Sikuota cukup dilakukan dalam tiga langkah: pilih paket kuota internet melalui chat, lakukan pembayaran dengan QRIS sesuai nominal tagihan, lalu tunggu konfirmasi pemrosesan pesanan secara otomatis."
                 }
               },
               {
@@ -98,7 +144,7 @@
                 "name": "Apakah IRPoint Works menerima pembuatan website dan integrasi otomasi?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Ya. IRPoint Works merancang website, sistem internal, bot, dan otomasi alur kerja bisnis yang terintegrasi."
+                  "text": "Ya. IRPoint Works merancang website company profile, aplikasi web khusus, bot layanan, integrasi API, serta otomasi alur kerja bisnis yang terhubung dengan kebutuhan operasional Anda."
                 }
               }
             ]

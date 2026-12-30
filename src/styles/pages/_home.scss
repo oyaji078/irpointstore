@@ -143,3 +143,79 @@
     }
   }
 }
+
+// AEO / GEO structured comparison table + Q&A section
+.aeo-section {
+  background: var(--surface-paper);
+
+  &__meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border-paper);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-paper-sm);
+    margin-bottom: 40px;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+
+    th,
+    td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-paper);
+      vertical-align: top;
+    }
+
+    th {
+      font-family: $font-display;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      background: var(--surface-layer);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+  }
+
+  &__faq-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+
+    @include mq($bp-tablet) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__faq-item {
+    padding: 24px;
+    border-radius: 12px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-paper);
+    box-shadow: var(--shadow-paper-sm);
+
+    h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+  }
+}
