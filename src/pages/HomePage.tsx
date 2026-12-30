@@ -126,7 +126,13 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="ecosystem-grid">
+          <div
+            className={
+              siteConfig.brands.length >= 5
+                ? 'ecosystem-grid ecosystem-grid--masonry'
+                : 'ecosystem-grid'
+            }
+          >
             {brands.map((brand, index) => (
               <BrandCard key={brand.id} brand={brand} index={index} />
             ))}

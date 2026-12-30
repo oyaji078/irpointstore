@@ -4,17 +4,38 @@
 // Editorial Paper-Cut Specimen Cards (no AI-slop badges, no gradient bars, no generic pill tags)
 .ecosystem-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 24px;
   align-items: stretch;
 
+  &--masonry {
+    display: block;
+    columns: 3 280px;
+    column-gap: 24px;
+
+    .brand-card {
+      break-inside: avoid;
+      margin-bottom: 24px;
+      height: auto;
+      min-height: 410px;
+    }
+  }
+
   @include mq($bp-tablet) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    &--masonry {
+      columns: 2 260px;
+    }
   }
 
   @include mq($bp-mobile) {
     grid-template-columns: 1fr;
     gap: 20px;
+
+    &--masonry {
+      columns: 1;
+    }
   }
 }
 

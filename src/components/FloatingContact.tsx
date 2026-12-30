@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useContact } from '../context/ContactContext';
+import type { ContactInfo } from '../data/siteConfig';
 
 function formatWhatsAppUrl(raw: string): string {
   const digits = raw.replace(/[^0-9]/g, '');
@@ -31,13 +32,118 @@ function formatShortHost(raw: string): string {
   }
 }
 
+function hasAnyChannel(c: ContactInfo): boolean {
+  return Boolean(
+    c.whatsapp.trim() ||
+      c.telegram.trim() ||
+      c.email.trim() ||
+      c.instagram.trim() ||
+      c.tiktok.trim() ||
+      c.socialUrl.trim(),
+  );
+}
+
+function ContactChannelLinks({ contact }: { contact: ContactInfo }) {
+  return (
+    <>
+      {contact.whatsapp && (
+        <a
+          href={formatWhatsAppUrl(contact.whatsapp)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="floating-contact__item floating-contact__item--wa"
+        >
+          <span className="floating-contact__badge">WA</span>
+          <span className="floating-contact__meta">
+            <strong>WhatsApp</strong>
+            <small>{contact.whatsapp}</small>
+          </span>
+        </a>
+      )}
+
+      {contact.telegram && (
+        <a
+          href={formatTelegramUrl(contact.telegram)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="floating-contact__item floating-contact__item--tg"
+        >
+          <span className="floating-contact__badge">TG</span>
+          <span className="floating-contact__meta">
+            <strong>Telegram</strong>
+            <small>{contact.telegram}</small>
+          </span>
+        </a>
+      )}
+
+      {contact.email && (
+        <a
+          href={`mailto:${contact.email}`}
+          className="floating-contact__item floating-contact__item--mail"
+        >
+          <span className="floating-contact__badge">@</span>
+          <span className="floating-contact__meta">
+            <strong>Email</strong>
+            <small>{contact.email}</small>
+          </span>
+        </a>
+      )}
+
+      {contact.instagram && (
+        <a
+          href={formatInstagramUrl(contact.instagram)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="floating-contact__item floating-contact__item--ig"
+        >
+          <span className="floating-contact__badge">IG</span>
+          <span className="floating-contact__meta">
+            <strong>Instagram</strong>
+            <small>{contact.instagram}</small>
+          </span>
+        </a>
+      )}
+
+      {contact.tiktok && (
+        <a
+          href={formatTikTokUrl(contact.tiktok)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="floating-contact__item floating-contact__item--tt"
+        >
+          <span className="floating-contact__badge">TT</span>
+          <span className="floating-contact__meta">
+            <strong>TikTok</strong>
+            <small>{contact.tiktok}</small>
+          </span>
+        </a>
+      )}
+
+      {contact.socialUrl && (
+        <a
+          href={contact.socialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="floating-contact__item floating-contact__item--web"
+        >
+          <span className="floating-contact__badge">↗</span>
+          <span className="floating-contact__meta">
+            <strong>Sosial Media</strong>
+            <small>{formatShortHost(contact.socialUrl)}</small>
+          </span>
+        </a>
+      )}
+    </>
+  );
+}
+
 export function FloatingContact() {
   const { pathname } = useLocation();
   const { siteConfig, resolveContact } = useContact();
   const [open, setOpen] = useState(false);
 
   const activeBrand = siteConfig.brands.find(
-    (b) => b.path === pathname || pathname === `/${b.id}`
+    (b) => b.path === pathname || pathname === `/${b.id}`,
   );
   const isKnownPublicRoute =
     pathname === '/' ||
@@ -45,22 +151,26 @@ export function FloatingContact() {
     pathname === '/sitemap' ||
     Boolean(activeBrand);
 
-  const [selectedUnit, setSelectedUnit] = useState<string>(activeBrand?.id ?? 'main');
-
-  useEffect(() => {
-    setSelectedUnit(activeBrand?.id ?? 'main');
-  }, [activeBrand?.id, pathname]);
-
   if (!isKnownPublicRoute) {
     return null;
   }
 
-  const effectiveUnit =
-    siteConfig.contactMode === 'shared' ? 'main' : selectedUnit;
-  const contact = resolveContact(effectiveUnit === 'main' ? undefined : effectiveUnit);
-  const selectedBrand = siteConfig.brands.find((b) => b.id === effectiveUnit);
-  const unitLabel =
-    effectiveUnit === 'main' ? 'IRPoint Hub' : (selectedBrand?.name ?? 'IRPoint Hub');
+  const unitGroups =
+    siteConfig.contactMode === 'shared'
+      ? [{ id: 'main', label: 'IRPoint Hub', contact: siteConfig.contact }]
+      : [
+          ...(hasAnyChannel(siteConfig.contact)
+            ? [{ id: 'main', label: 'IRPoint Hub (Utama)', contact: siteConfig.contact }]
+            : []),
+          ...siteConfig.brands
+            .map((brand) => {
+              const own = siteConfig.brandContacts[brand.id];
+              const resolved =
+                own && hasAnyChannel(own) ? own : resolveContact(brand.id);
+              return { id: brand.id, label: brand.name, contact: resolved };
+            })
+            .filter((g) => hasAnyChannel(g.contact)),
+        ];
 
   return (
     <div className="floating-contact" data-open={open ? 'true' : 'false'}>
@@ -68,12 +178,12 @@ export function FloatingContact() {
         <div
           className="floating-contact__panel"
           role="dialog"
-          aria-label={`Hubungi ${unitLabel}`}
+          aria-label="Pilih kontak lini usaha"
         >
           <div className="floating-contact__head">
             <div>
-              <span className="floating-contact__eyebrow">Hubungi Kami</span>
-              <strong className="floating-contact__title">{unitLabel}</strong>
+              <span className="floating-contact__eyebrow">HUBUNGI KAMI</span>
+              <strong className="floating-contact__title">Pilih Kontak &amp; Sosmed</strong>
             </div>
             <button
               type="button"
@@ -85,128 +195,13 @@ export function FloatingContact() {
             </button>
           </div>
 
-          {siteConfig.contactMode === 'per-unit' && (
-            <div className="floating-contact__units" role="tablist" aria-label="Pilih lini usaha">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={effectiveUnit === 'main'}
-                className={
-                  effectiveUnit === 'main'
-                    ? 'floating-contact__unit floating-contact__unit--active'
-                    : 'floating-contact__unit'
-                }
-                onClick={() => setSelectedUnit('main')}
-              >
-                Utama
-              </button>
-              {siteConfig.brands.map((brand) => (
-                <button
-                  key={brand.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={effectiveUnit === brand.id}
-                  className={
-                    effectiveUnit === brand.id
-                      ? 'floating-contact__unit floating-contact__unit--active'
-                      : 'floating-contact__unit'
-                  }
-                  onClick={() => setSelectedUnit(brand.id)}
-                >
-                  {brand.name}
-                </button>
-              ))}
-            </div>
-          )}
-
           <div className="floating-contact__list">
-            {contact.whatsapp && (
-              <a
-                href={formatWhatsAppUrl(contact.whatsapp)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="floating-contact__item floating-contact__item--wa"
-              >
-                <span className="floating-contact__badge">WA</span>
-                <span className="floating-contact__meta">
-                  <strong>WhatsApp</strong>
-                  <small>{contact.whatsapp}</small>
-                </span>
-              </a>
-            )}
-
-            {contact.telegram && (
-              <a
-                href={formatTelegramUrl(contact.telegram)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="floating-contact__item floating-contact__item--tg"
-              >
-                <span className="floating-contact__badge">TG</span>
-                <span className="floating-contact__meta">
-                  <strong>Telegram</strong>
-                  <small>{contact.telegram}</small>
-                </span>
-              </a>
-            )}
-
-            {contact.email && (
-              <a
-                href={`mailto:${contact.email}`}
-                className="floating-contact__item floating-contact__item--mail"
-              >
-                <span className="floating-contact__badge">@</span>
-                <span className="floating-contact__meta">
-                  <strong>Email</strong>
-                  <small>{contact.email}</small>
-                </span>
-              </a>
-            )}
-
-            {contact.instagram && (
-              <a
-                href={formatInstagramUrl(contact.instagram)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="floating-contact__item floating-contact__item--ig"
-              >
-                <span className="floating-contact__badge">IG</span>
-                <span className="floating-contact__meta">
-                  <strong>Instagram</strong>
-                  <small>{contact.instagram}</small>
-                </span>
-              </a>
-            )}
-
-            {contact.tiktok && (
-              <a
-                href={formatTikTokUrl(contact.tiktok)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="floating-contact__item floating-contact__item--tt"
-              >
-                <span className="floating-contact__badge">TT</span>
-                <span className="floating-contact__meta">
-                  <strong>TikTok</strong>
-                  <small>{contact.tiktok}</small>
-                </span>
-              </a>
-            )}
-
-            {contact.socialUrl && (
-              <a
-                href={contact.socialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="floating-contact__item floating-contact__item--web"
-              >
-                <span className="floating-contact__badge">↗</span>
-                <span className="floating-contact__meta">
-                  <strong>Sosial Media</strong>
-                  <small>{formatShortHost(contact.socialUrl)}</small>
-                </span>
-              </a>
-            )}
+            {unitGroups.map((group) => (
+              <div key={group.id} className="floating-contact__group">
+                <span className="floating-contact__group-title">{group.label}</span>
+                <ContactChannelLinks contact={group.contact} />
+              </div>
+            ))}
 
             <a
               href="#kontak"

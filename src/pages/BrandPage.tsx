@@ -81,7 +81,13 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
         <p className="eyebrow">LAYANAN / {brand.name.toUpperCase()}</p>
         <h2 data-reveal="mask">Apa yang bisa kami bantu?</h2>
 
-        <div className="brand-services__grid">
+        <div
+          className={
+            brand.services.length >= 5
+              ? 'brand-services__grid brand-services__grid--masonry'
+              : 'brand-services__grid'
+          }
+        >
           {brand.services.map((service, index) => (
             <article
               key={service.title}
@@ -116,7 +122,13 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
             </a>
           </div>
 
-          <div className="brand-showcase__grid">
+          <div
+            className={
+              showcaseItems.length >= 5
+                ? 'brand-showcase__grid brand-showcase__grid--masonry'
+                : 'brand-showcase__grid'
+            }
+          >
             {showcaseItems.map((item, idx) => (
               <article
                 key={item.id || `${item.title}-${idx}`}

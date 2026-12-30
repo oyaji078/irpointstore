@@ -67,36 +67,29 @@
 }
 
 .floating-contact__units {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 0.65rem;
+  display: none;
 }
 
-.floating-contact__unit {
-  padding: 0.32rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  background: #f8fafc;
-  color: #334155;
+.floating-contact__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.1);
+
+  &:last-of-type {
+    border-bottom: 0;
+    padding-bottom: 0.15rem;
+  }
+}
+
+.floating-contact__group-title {
   font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-
-  &:hover {
-    background: #e2e8f0;
-  }
-
-  &--active {
-    background: #0c342c;
-    border-color: #0c342c;
-    color: #ffffff;
-
-    &:hover {
-      background: #0c342c;
-    }
-  }
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #475569;
+  padding: 0.15rem 0.2rem 0;
 }
 
 .floating-contact__list {
