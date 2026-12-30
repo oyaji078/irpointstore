@@ -1,7 +1,7 @@
 node_modules/
 dist/
 api-dist/
-data/
+/data/
 .env
 .edge-*/
 review-*.png
