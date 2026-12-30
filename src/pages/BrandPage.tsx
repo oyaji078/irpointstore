@@ -84,7 +84,7 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
         fillFront="var(--brand-layer, var(--surface-layer))"
       />
 
-      <ContactSection />
+      <ContactSection brandId={brand.id} brandName={brand.name} />
     </main>
   );
 }

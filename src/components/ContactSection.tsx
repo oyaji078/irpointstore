@@ -1,15 +1,31 @@
 import React, { useState } from 'react';
 import { useContact } from '../context/ContactContext';
+import type { BrandId } from '../data/brands';
 
-export function ContactSection() {
-  const { contact } = useContact();
+interface ContactSectionProps {
+  brandId?: BrandId;
+  brandName?: string;
+}
+
+export function ContactSection({ brandId, brandName }: ContactSectionProps) {
+  const { siteConfig } = useContact();
+  const unitContact = brandId ? siteConfig.brandContacts[brandId] : siteConfig.contact;
+  const hasUnitContact = Boolean(
+    unitContact.whatsapp.trim() || unitContact.email.trim() || unitContact.telegram.trim(),
+  );
+  const contact = hasUnitContact ? unitContact : siteConfig.contact;
+
   const [status, setStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const payload = Object.fromEntries(new FormData(form));
+    const raw = Object.fromEntries(new FormData(form));
+    const payload = {
+      ...raw,
+      message: brandName ? `[${brandName}] ${String(raw.message ?? '')}` : raw.message,
+    };
 
     setSubmitting(true);
     setStatus('');
@@ -37,39 +53,46 @@ export function ContactSection() {
           media="(max-width: 768px)"
           srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
         />
-        <img
-          src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
-          alt=""
-          loading="lazy"
-        />
+        <img src="/assets/papercut/desktop/07_kabut_depan_bawah.webp" alt="" loading="lazy" />
       </picture>
       <div className="shell contact-section__inner">
         <div className="contact-section__info" data-reveal="slide-left">
-          <p className="eyebrow">03 / KONTAK</p>
+          <p className="eyebrow">
+            {brandName ? `KONTAK / ${brandName.toUpperCase()}` : '04 / KONTAK'}
+          </p>
           <h2 data-reveal="mask">
-            Mari mulai <em>percakapan.</em>
+            {brandName ? (
+              <>
+                Hubungi <em>{brandName}.</em>
+              </>
+            ) : (
+              <>
+                Mari mulai <em>percakapan.</em>
+              </>
+            )}
           </h2>
           <p>
-            Hubungi kami untuk konsultasi perangkat, layanan kuota digital, kolaborasi sistem, atau
-            pertanyaan lain.
+            {brandName
+              ? `Terhubung langsung dengan tim ${brandName} untuk layanan, pemesanan, atau konsultasi.`
+              : 'Hubungi kami untuk konsultasi perangkat, layanan kuota digital, kolaborasi sistem, atau pertanyaan lain.'}
           </p>
 
           <div className="contact-section__links">
             {contact.whatsapp && (
               <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`}>
-                <strong>WhatsApp</strong>
+                <strong>WhatsApp {brandName ? brandName : ''}</strong>
                 <span>{contact.whatsapp} ↗</span>
               </a>
             )}
             {contact.email && (
               <a href={`mailto:${contact.email}`}>
-                <strong>Email</strong>
+                <strong>Email {brandName ? brandName : ''}</strong>
                 <span>{contact.email} ↗</span>
               </a>
             )}
             {contact.telegram && (
               <a href={`https://t.me/${contact.telegram.replace('@', '')}`}>
-                <strong>Telegram</strong>
+                <strong>Telegram {brandName ? brandName : ''}</strong>
                 <span>{contact.telegram} ↗</span>
               </a>
             )}
@@ -87,7 +110,14 @@ export function ContactSection() {
           </label>
           <label>
             Pesan
-            <textarea name="message" required rows={4} placeholder="Ceritakan kebutuhan Anda" />
+            <textarea
+              name="message"
+              required
+              rows={4}
+              placeholder={
+                brandName ? `Ceritakan kebutuhan ${brandName} Anda` : 'Ceritakan kebutuhan Anda'
+              }
+            />
           </label>
           <button className="btn btn--primary" type="submit" disabled={submitting}>
             {submitting ? 'Mengirim...' : 'Kirim pesan ↗'}

@@ -133,6 +133,13 @@ export default function AdminPage() {
       const updated = (await res.json()) as Partial<SiteConfig>;
       setSiteConfig((prev) => ({
         contact: updated.contact ?? prev.contact,
+        brandContacts: updated.brandContacts
+          ? {
+              store: updated.brandContacts.store ?? prev.brandContacts.store,
+              sikuota: updated.brandContacts.sikuota ?? prev.brandContacts.sikuota,
+              works: updated.brandContacts.works ?? prev.brandContacts.works,
+            }
+          : prev.brandContacts,
         hero: updated.hero ? { ...prev.hero, ...updated.hero } : prev.hero,
         about: updated.about ? { ...prev.about, ...updated.about } : prev.about,
         brands:
@@ -419,50 +426,126 @@ export default function AdminPage() {
 
           {tab === 'contact' && (
             <form className="admin-console__panel" onSubmit={handleSaveForm}>
-              <div className="admin-console__grid-2">
+              <fieldset className="admin-console__fieldset">
+                <legend>Kontak Utama (Beranda / IRPoint)</legend>
+                <div className="admin-console__grid-2">
+                  <label>
+                    WhatsApp (contoh: 6281234567890)
+                    <input
+                      value={siteConfig.contact.whatsapp}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          contact: { ...siteConfig.contact, whatsapp: e.target.value },
+                        })
+                      }
+                      placeholder="628..."
+                    />
+                  </label>
+                  <label>
+                    Email
+                    <input
+                      type="email"
+                      value={siteConfig.contact.email}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          contact: { ...siteConfig.contact, email: e.target.value },
+                        })
+                      }
+                      placeholder="halo@irpointstore.com"
+                    />
+                  </label>
+                </div>
                 <label>
-                  WhatsApp (contoh: 6281234567890)
+                  Telegram (contoh: @irpointstore)
                   <input
-                    value={siteConfig.contact.whatsapp}
+                    value={siteConfig.contact.telegram}
                     onChange={(e) =>
                       setSiteConfig({
                         ...siteConfig,
-                        contact: { ...siteConfig.contact, whatsapp: e.target.value },
+                        contact: { ...siteConfig.contact, telegram: e.target.value },
                       })
                     }
-                    placeholder="628..."
+                    placeholder="@username"
                   />
                 </label>
-                <label>
-                  Email
-                  <input
-                    type="email"
-                    value={siteConfig.contact.email}
-                    onChange={(e) =>
-                      setSiteConfig({
-                        ...siteConfig,
-                        contact: { ...siteConfig.contact, email: e.target.value },
-                      })
-                    }
-                    placeholder="halo@irpointstore.com"
-                  />
-                </label>
-              </div>
-              <label>
-                Telegram (contoh: @irpointstore)
-                <input
-                  value={siteConfig.contact.telegram}
-                  onChange={(e) =>
-                    setSiteConfig({
-                      ...siteConfig,
-                      contact: { ...siteConfig.contact, telegram: e.target.value },
-                    })
-                  }
-                  placeholder="@username"
-                />
-              </label>
+              </fieldset>
+
+              {(
+                [
+                  ['store', 'Kontak IRPoint Store'],
+                  ['sikuota', 'Kontak Sikuota'],
+                  ['works', 'Kontak IRPoint Works'],
+                ] as const
+              ).map(([unitKey, title]) => (
+                <fieldset key={unitKey} className="admin-console__fieldset">
+                  <legend>{title}</legend>
+                  <div className="admin-console__grid-2">
+                    <label>
+                      WhatsApp
+                      <input
+                        value={siteConfig.brandContacts[unitKey].whatsapp}
+                        onChange={(e) =>
+                          setSiteConfig({
+                            ...siteConfig,
+                            brandContacts: {
+                              ...siteConfig.brandContacts,
+                              [unitKey]: {
+                                ...siteConfig.brandContacts[unitKey],
+                                whatsapp: e.target.value,
+                              },
+                            },
+                          })
+                        }
+                        placeholder="628..."
+                      />
+                    </label>
+                    <label>
+                      Email
+                      <input
+                        type="email"
+                        value={siteConfig.brandContacts[unitKey].email}
+                        onChange={(e) =>
+                          setSiteConfig({
+                            ...siteConfig,
+                            brandContacts: {
+                              ...siteConfig.brandContacts,
+                              [unitKey]: {
+                                ...siteConfig.brandContacts[unitKey],
+                                email: e.target.value,
+                              },
+                            },
+                          })
+                        }
+                        placeholder={`${unitKey}@irpointstore.com`}
+                      />
+                    </label>
+                  </div>
+                  <label>
+                    Telegram
+                    <input
+                      value={siteConfig.brandContacts[unitKey].telegram}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          brandContacts: {
+                            ...siteConfig.brandContacts,
+                            [unitKey]: {
+                              ...siteConfig.brandContacts[unitKey],
+                              telegram: e.target.value,
+                            },
+                          },
+                        })
+                      }
+                      placeholder="@username"
+                    />
+                  </label>
+                </fieldset>
+              ))}
+
               <button className="btn btn--primary" type="submit" disabled={saving}>
-                {saving ? 'Menyimpan...' : 'Simpan kontak'}
+                {saving ? 'Menyimpan...' : 'Simpan semua kontak'}
               </button>
             </form>
           )}

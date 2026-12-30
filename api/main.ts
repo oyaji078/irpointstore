@@ -23,8 +23,14 @@ import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypt
 import { join } from 'node:path';
 
 type Contact = { whatsapp: string; email: string; telegram: string };
+type BrandContacts = {
+  store: Contact;
+  sikuota: Contact;
+  works: Contact;
+};
 type StoredConfig = {
   contact?: Contact;
+  brandContacts?: BrandContacts;
   hero?: Record<string, unknown>;
   about?: Record<string, unknown>;
   brands?: unknown[];
@@ -177,6 +183,7 @@ class ApiController implements OnModuleInit {
 
     return {
       contact: saved.contact ?? defaultContact,
+      brandContacts: saved.brandContacts ?? null,
       hero: saved.hero ?? null,
       about: saved.about ?? null,
       brands: Array.isArray(saved.brands) ? saved.brands : null,
@@ -349,6 +356,7 @@ class ApiController implements OnModuleInit {
     const current = await this.config();
     const next: StoredConfig = {
       contact,
+      brandContacts: body.brandContacts ?? current.brandContacts ?? undefined,
       hero: body.hero ?? current.hero ?? undefined,
       about: body.about ?? current.about ?? undefined,
       brands: Array.isArray(body.brands) ? body.brands : (current.brands ?? undefined),

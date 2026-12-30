@@ -35,6 +35,13 @@ export function ContactProvider({ children }: { children: React.ReactNode }) {
         const data = (await res.json()) as Partial<SiteConfig>;
         setSiteConfig((prev) => ({
           contact: data.contact ?? prev.contact,
+          brandContacts: data.brandContacts
+            ? {
+                store: data.brandContacts.store ?? prev.brandContacts.store,
+                sikuota: data.brandContacts.sikuota ?? prev.brandContacts.sikuota,
+                works: data.brandContacts.works ?? prev.brandContacts.works,
+              }
+            : prev.brandContacts,
           hero: data.hero ? { ...prev.hero, ...data.hero } : prev.hero,
           about: data.about ? { ...prev.about, ...data.about } : prev.about,
           brands: Array.isArray(data.brands) && data.brands.length > 0 ? data.brands : prev.brands,

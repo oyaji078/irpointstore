@@ -1,10 +1,12 @@
-import { brands as defaultBrands, type Brand } from './brands';
+import { brands as defaultBrands, type Brand, type BrandId } from './brands';
 
 export interface ContactInfo {
   whatsapp: string;
   email: string;
   telegram: string;
 }
+
+export type BrandContacts = Record<BrandId, ContactInfo>;
 
 export interface HeroContent {
   eyebrow: string;
@@ -38,6 +40,7 @@ export interface MediaConfig {
 
 export interface SiteConfig {
   contact: ContactInfo;
+  brandContacts: BrandContacts;
   hero: HeroContent;
   about: AboutContent;
   brands: Brand[];
@@ -49,6 +52,11 @@ export const defaultSiteConfig: SiteConfig = {
     whatsapp: '',
     email: '',
     telegram: '',
+  },
+  brandContacts: {
+    store: { whatsapp: '', email: '', telegram: '' },
+    sikuota: { whatsapp: '', email: '', telegram: '' },
+    works: { whatsapp: '', email: '', telegram: '' },
   },
   hero: {
     eyebrow: 'IRPOINT · EKOSISTEM DIGITAL',
