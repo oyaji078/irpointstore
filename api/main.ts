@@ -1,7 +1,10 @@
 import 'reflect-metadata';
 import 'dotenv/config';
-import { Body, Controller, Delete, Get, Headers, HttpException, Module, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpException, Module, OnModuleInit, Param, Post, Put } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { Express, Request, Response, NextFunction } from 'express';
+import express from 'express';
+import mysql from 'mysql2/promise';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
@@ -13,7 +16,13 @@ type StoredConfig = {
   about?: Record<string, unknown>;
   brands?: unknown[];
 };
-type MessageRecord = { id: string; name: string; contact: string; message: string; createdAt: string };
+type MessageRecord = {
+  id: string;
+  name: string;
+  contact: string;
+  message: string;
+  createdAt: string;
+};
 
 const dataDir = join(process.cwd(), 'data');
 const configPath = join(dataDir, 'config.json');
@@ -39,11 +48,64 @@ function checkAuth(header?: string) {
   if (!token || !sessions.has(token)) throw new HttpException('Unauthorized', 401);
 }
 
+let pool: mysql.Pool | null = null;
+
+function createMysqlPool(): mysql.Pool | null {
+  if (process.env.DATABASE_URL) {
+    return mysql.createPool(process.env.DATABASE_URL);
+  }
+  if (process.env.DB_HOST && process.env.DB_USER && process.env.DB_NAME) {
+    return mysql.createPool({
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT || 3306),
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD || '',
+      database: process.env.DB_NAME,
+      waitForConnections: true,
+      connectionLimit: 5,
+    });
+  }
+  return null;
+}
+
 @Controller('api')
-class ApiController {
+class ApiController implements OnModuleInit {
+  async onModuleInit() {
+    pool = createMysqlPool();
+    if (!pool) return;
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS site_config (
+        id INT PRIMARY KEY,
+        payload LONGTEXT NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS contact_messages (
+        id VARCHAR(64) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        contact VARCHAR(255) NOT NULL,
+        message TEXT NOT NULL,
+        created_at VARCHAR(64) NOT NULL
+      )
+    `);
+  }
+
   @Get('config')
-  config() {
-    const saved = readJson<StoredConfig>(configPath, { contact: defaultContact });
+  async config() {
+    let saved: StoredConfig = { contact: defaultContact };
+    if (pool) {
+      const [rows] = await pool.query<mysql.RowDataPacket[]>(
+        'SELECT payload FROM site_config WHERE id = 1 LIMIT 1',
+      );
+      if (rows[0]?.payload) {
+        saved = JSON.parse(String(rows[0].payload)) as StoredConfig;
+      }
+    } else {
+      saved = readJson<StoredConfig>(configPath, { contact: defaultContact });
+    }
+
     return {
       contact: saved.contact ?? defaultContact,
       hero: saved.hero ?? null,
@@ -53,7 +115,7 @@ class ApiController {
   }
 
   @Post('messages')
-  message(@Body() body: Record<string, unknown>) {
+  async message(@Body() body: Record<string, unknown>) {
     const { name, contact, message } = body;
     if (
       [name, contact, message].some(
@@ -62,15 +124,26 @@ class ApiController {
     ) {
       throw new HttpException('Invalid message', 400);
     }
-    const messages = readJson<MessageRecord[]>(messagesPath, []);
-    messages.unshift({
+
+    const record: MessageRecord = {
       id: randomUUID(),
       name: String(name).trim(),
       contact: String(contact).trim(),
       message: String(message).trim(),
       createdAt: new Date().toISOString(),
-    });
-    saveJson(messagesPath, messages);
+    };
+
+    if (pool) {
+      await pool.query(
+        'INSERT INTO contact_messages (id, name, contact, message, created_at) VALUES (?, ?, ?, ?, ?)',
+        [record.id, record.name, record.contact, record.message, record.createdAt],
+      );
+    } else {
+      const messages = readJson<MessageRecord[]>(messagesPath, []);
+      messages.unshift(record);
+      saveJson(messagesPath, messages);
+    }
+
     return { ok: true };
   }
 
@@ -84,7 +157,7 @@ class ApiController {
   }
 
   @Put('admin/config')
-  update(@Headers('authorization') auth: string | undefined, @Body() body: StoredConfig) {
+  async update(@Headers('authorization') auth: string | undefined, @Body() body: StoredConfig) {
     checkAuth(auth);
     const contact = body.contact;
     if (
@@ -95,29 +168,52 @@ class ApiController {
     ) {
       throw new HttpException('Invalid contact', 400);
     }
-    const current = readJson<StoredConfig>(configPath, {});
+
+    const current = await this.config();
     const next: StoredConfig = {
       contact,
-      hero: body.hero ?? current.hero,
-      about: body.about ?? current.about,
-      brands: Array.isArray(body.brands) ? body.brands : current.brands,
+      hero: body.hero ?? current.hero ?? undefined,
+      about: body.about ?? current.about ?? undefined,
+      brands: Array.isArray(body.brands) ? body.brands : (current.brands ?? undefined),
     };
-    saveJson(configPath, next);
+
+    if (pool) {
+      await pool.query(
+        `INSERT INTO site_config (id, payload) VALUES (1, ?)
+         ON DUPLICATE KEY UPDATE payload = VALUES(payload)`,
+        [JSON.stringify(next)],
+      );
+    } else {
+      saveJson(configPath, next);
+    }
+
     return next;
   }
 
   @Get('admin/messages')
-  messages(@Headers('authorization') auth: string | undefined) {
+  async messages(@Headers('authorization') auth: string | undefined) {
     checkAuth(auth);
+    if (pool) {
+      const [rows] = await pool.query<mysql.RowDataPacket[]>(
+        'SELECT id, name, contact, message, created_at AS createdAt FROM contact_messages ORDER BY created_at DESC',
+      );
+      return rows;
+    }
     return readJson<MessageRecord[]>(messagesPath, []);
   }
 
   @Delete('admin/messages/:id')
-  removeMessage(@Headers('authorization') auth: string | undefined, @Param('id') id: string) {
+  async removeMessage(@Headers('authorization') auth: string | undefined, @Param('id') id: string) {
     checkAuth(auth);
-    const messages = readJson<MessageRecord[]>(messagesPath, []);
-    const filtered = messages.filter((m) => m.id !== id);
-    saveJson(messagesPath, filtered);
+    if (pool) {
+      await pool.query('DELETE FROM contact_messages WHERE id = ?', [id]);
+    } else {
+      const messages = readJson<MessageRecord[]>(messagesPath, []);
+      saveJson(
+        messagesPath,
+        messages.filter((m) => m.id !== id),
+      );
+    }
     return { ok: true };
   }
 }
@@ -127,7 +223,22 @@ class AppModule {}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: true });
-  await app.listen(3001, '127.0.0.1');
-  console.log('IRPoint API: http://127.0.0.1:3001');
+  const distDir = join(process.cwd(), 'dist');
+
+  if (existsSync(distDir)) {
+    const server = app.getHttpAdapter().getInstance() as Express;
+    server.use(express.static(distDir));
+    server.use((req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api')) {
+        return next();
+      }
+      return res.sendFile(join(distDir, 'index.html'));
+    });
+  }
+
+  const port = Number(process.env.PORT) || 3001;
+  const host = process.env.PORT ? '0.0.0.0' : '127.0.0.1';
+  await app.listen(port, host);
+  console.log(`IRPoint server: http://${host}:${port}`);
 }
 bootstrap();
