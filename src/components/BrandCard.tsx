@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useContact } from '../context/ContactContext';
 import type { Brand } from '../data/brands';
 
 interface BrandCardProps {
@@ -7,6 +8,9 @@ interface BrandCardProps {
 }
 
 export function BrandCard({ brand, index }: BrandCardProps) {
+  const { siteConfig } = useContact();
+  const { media } = siteConfig;
+
   return (
     <Link
       to={brand.path}
@@ -26,7 +30,7 @@ export function BrandCard({ brand, index }: BrandCardProps) {
         {brand.id === 'store' && (
           <img
             className="brand-card__stage-mascot"
-            src="/assets/maskotir.webp"
+            src={media.storeImageUrl}
             alt=""
             width={600}
             height={900}
@@ -38,7 +42,7 @@ export function BrandCard({ brand, index }: BrandCardProps) {
           <>
             <img
               className="brand-card__stage-logo brand-card__stage-logo--light"
-              src="/assets/sikuota-logo-light.svg"
+              src={media.sikuotaLogoLightUrl}
               alt=""
               width={210}
               height={60}
@@ -46,7 +50,7 @@ export function BrandCard({ brand, index }: BrandCardProps) {
             />
             <img
               className="brand-card__stage-logo brand-card__stage-logo--dark"
-              src="/assets/sikuota-logo.svg"
+              src={media.sikuotaLogoDarkUrl}
               alt=""
               width={210}
               height={60}

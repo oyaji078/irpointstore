@@ -28,11 +28,20 @@ export interface AboutContent {
   pillars: AboutPillar[];
 }
 
+export interface MediaConfig {
+  mascotUrl: string;
+  storeImageUrl: string;
+  sikuotaMascotUrl: string;
+  sikuotaLogoLightUrl: string;
+  sikuotaLogoDarkUrl: string;
+}
+
 export interface SiteConfig {
   contact: ContactInfo;
   hero: HeroContent;
   about: AboutContent;
   brands: Brand[];
+  media: MediaConfig;
 }
 
 export const defaultSiteConfig: SiteConfig = {
@@ -70,4 +79,11 @@ export const defaultSiteConfig: SiteConfig = {
     ],
   },
   brands: defaultBrands,
+  media: {
+    mascotUrl: '/assets/maskotir.webp',
+    storeImageUrl: '/assets/maskotir.webp',
+    sikuotaMascotUrl: '/assets/sikuota-mascot.webp',
+    sikuotaLogoLightUrl: '/assets/sikuota-logo-light.svg',
+    sikuotaLogoDarkUrl: '/assets/sikuota-logo.svg',
+  },
 };

@@ -1,6 +1,19 @@
 import 'reflect-metadata';
 import 'dotenv/config';
-import { Body, Controller, Delete, Get, Headers, HttpException, Module, OnModuleInit, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpException,
+  Module,
+  OnModuleInit,
+  Param,
+  Post,
+  Put,
+  Res,
+} from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { Express, Request, Response, NextFunction } from 'express';
 import express from 'express';
@@ -15,6 +28,7 @@ type StoredConfig = {
   hero?: Record<string, unknown>;
   about?: Record<string, unknown>;
   brands?: unknown[];
+  media?: Record<string, unknown>;
 };
 type MessageRecord = {
   id: string;
@@ -29,11 +43,14 @@ type UserRecord = {
 };
 
 const dataDir = join(process.cwd(), 'data');
+const uploadsDir = join(dataDir, 'uploads');
 const configPath = join(dataDir, 'config.json');
 const messagesPath = join(dataDir, 'messages.json');
 const usersPath = join(dataDir, 'users.json');
 const sessions = new Map<string, string>();
 const defaultContact: Contact = { whatsapp: '', email: '', telegram: '' };
+
+const ALLOWED_MIME = new Set(['image/webp', 'image/png', 'image/jpeg', 'image/svg+xml']);
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString('hex');
@@ -118,6 +135,14 @@ class ApiController implements OnModuleInit {
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS site_media (
+          id VARCHAR(64) PRIMARY KEY,
+          mime_type VARCHAR(64) NOT NULL,
+          data LONGBLOB NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
 
       const [rows] = await pool.query<mysql.RowDataPacket[]>(
         'SELECT COUNT(*) AS total FROM admin_users',
@@ -155,6 +180,7 @@ class ApiController implements OnModuleInit {
       hero: saved.hero ?? null,
       about: saved.about ?? null,
       brands: Array.isArray(saved.brands) ? saved.brands : null,
+      media: saved.media ?? null,
     };
   }
 
@@ -189,6 +215,64 @@ class ApiController implements OnModuleInit {
     }
 
     return { ok: true };
+  }
+
+  @Get('media/:id')
+  async getMedia(@Param('id') id: string, @Res() res: Response) {
+    if (!/^[a-zA-Z0-9-]+$/.test(id)) {
+      throw new HttpException('Invalid media id', 400);
+    }
+
+    if (pool) {
+      const [rows] = await pool.query<mysql.RowDataPacket[]>(
+        'SELECT mime_type, data FROM site_media WHERE id = ? LIMIT 1',
+        [id],
+      );
+      if (!rows[0]) throw new HttpException('Not found', 404);
+      res.setHeader('Content-Type', String(rows[0].mime_type));
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      return res.send(rows[0].data);
+    }
+
+    const meta = readJson<Record<string, string>>(join(uploadsDir, `${id}.json`), {});
+    const filePath = join(uploadsDir, `${id}.bin`);
+    if (!meta.mimeType || !existsSync(filePath)) throw new HttpException('Not found', 404);
+    res.setHeader('Content-Type', meta.mimeType);
+    return res.send(readFileSync(filePath));
+  }
+
+  @Post('admin/media')
+  async uploadMedia(
+    @Headers('authorization') auth: string | undefined,
+    @Body() body: { mimeType?: string; base64?: string },
+  ) {
+    checkAuth(auth);
+    const mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
+    const base64 = typeof body.base64 === 'string' ? body.base64 : '';
+    if (!ALLOWED_MIME.has(mimeType) || !base64) {
+      throw new HttpException('Format gambar harus WebP, PNG, JPG, atau SVG', 400);
+    }
+
+    const rawBase64 = base64.replace(/^data:[^;]+;base64,/, '');
+    const buffer = Buffer.from(rawBase64, 'base64');
+    if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024) {
+      throw new HttpException('Ukuran gambar maksimal 2 MB', 400);
+    }
+
+    const id = randomUUID();
+    if (pool) {
+      await pool.query('INSERT INTO site_media (id, mime_type, data) VALUES (?, ?, ?)', [
+        id,
+        mimeType,
+        buffer,
+      ]);
+    } else {
+      mkdirSync(uploadsDir, { recursive: true });
+      writeFileSync(join(uploadsDir, `${id}.bin`), buffer);
+      writeFileSync(join(uploadsDir, `${id}.json`), JSON.stringify({ mimeType }));
+    }
+
+    return { url: `/api/media/${id}` };
   }
 
   @Post('admin/login')
@@ -268,6 +352,7 @@ class ApiController implements OnModuleInit {
       hero: body.hero ?? current.hero ?? undefined,
       about: body.about ?? current.about ?? undefined,
       brands: Array.isArray(body.brands) ? body.brands : (current.brands ?? undefined),
+      media: body.media ?? current.media ?? undefined,
     };
 
     if (pool) {
@@ -316,6 +401,9 @@ class AppModule {}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: true });
+  const server = app.getHttpAdapter().getInstance() as Express;
+  server.use(express.json({ limit: '4mb' }));
+
   const candidates = [
     join(import.meta.dirname, 'public'),
     join(process.cwd(), 'dist'),
@@ -324,7 +412,6 @@ async function bootstrap() {
   const distDir = candidates.find((dir) => existsSync(join(dir, 'index.html')));
 
   if (distDir) {
-    const server = app.getHttpAdapter().getInstance() as Express;
     server.use(
       '/assets',
       express.static(join(distDir, 'assets'), {

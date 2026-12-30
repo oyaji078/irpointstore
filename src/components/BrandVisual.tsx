@@ -1,6 +1,10 @@
+import { useContact } from '../context/ContactContext';
 import type { Brand } from '../data/brands';
 
 export function BrandVisual({ brand }: { brand: Brand }) {
+  const { siteConfig } = useContact();
+  const { media } = siteConfig;
+
   return (
     <div className="brand-visual">
       <img
@@ -22,12 +26,12 @@ export function BrandVisual({ brand }: { brand: Brand }) {
         <>
           <img
             className="brand-visual__store-mascot"
-            src="/assets/maskotir.webp"
+            src={media.storeImageUrl}
             alt="Maskot IRPoint Store"
             width={600}
             height={900}
           />
-          <span className="brand-visual__store-badge">IRPoint Store</span>
+          <span className="brand-visual__store-badge">{brand.name}</span>
         </>
       )}
 
@@ -35,14 +39,14 @@ export function BrandVisual({ brand }: { brand: Brand }) {
         <>
           <img
             className="brand-visual__sikuota-logo"
-            src="/assets/sikuota-logo.svg"
+            src={media.sikuotaLogoDarkUrl}
             alt="Logo Sikuota"
             width={230}
             height={65}
           />
           <img
             className="brand-visual__sikuota-mascot"
-            src="/assets/sikuota-mascot.webp"
+            src={media.sikuotaMascotUrl}
             alt="Maskot SIM Sikuota"
             width={700}
             height={700}

@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useContact, type SiteConfig } from '../context/ContactContext';
+import { defaultSiteConfig, type MediaConfig } from '../data/siteConfig';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 interface MessageItem {
@@ -10,12 +12,20 @@ interface MessageItem {
   createdAt: string;
 }
 
-type TabKey = 'contact' | 'home' | 'brands' | 'messages' | 'security';
+type TabKey = 'overview' | 'contact' | 'home' | 'brands' | 'media' | 'messages' | 'security';
+
+const MEDIA_SLOTS: Array<{ key: keyof MediaConfig; label: string; hint: string }> = [
+  { key: 'mascotUrl', label: 'Maskot Hero Utama', hint: 'Ditampilkan di tengah matahari beranda' },
+  { key: 'storeImageUrl', label: 'Visual IRPoint Store', hint: 'Kartu & halaman detail IRPoint Store' },
+  { key: 'sikuotaMascotUrl', label: 'Maskot Sikuota', hint: 'Halaman detail Sikuota' },
+  { key: 'sikuotaLogoLightUrl', label: 'Logo Sikuota (Latar Terang)', hint: 'Kartu Sikuota kondisi normal' },
+  { key: 'sikuotaLogoDarkUrl', label: 'Logo Sikuota (Latar Gelap)', hint: 'Kartu Sikuota hover & hero gelap' },
+];
 
 export default function AdminPage() {
   useDocumentMeta({
-    title: 'Admin — IRPoint',
-    description: 'Panel pengelolaan konten dan kontak IRPoint.',
+    title: 'Admin Console — IRPoint',
+    description: 'Panel pengelolaan konten, gambar, dan kontak IRPoint.',
     path: '/admin',
     themeColor: '#0c342c',
     noIndex: true,
@@ -23,10 +33,15 @@ export default function AdminPage() {
 
   const { siteConfig, setSiteConfig } = useContact();
   const [token, setToken] = useState(() => sessionStorage.getItem('irpoint_token') || '');
-  const [adminUser, setAdminUser] = useState(() => sessionStorage.getItem('irpoint_user') || 'admin');
+  const [adminUser, setAdminUser] = useState(
+    () => sessionStorage.getItem('irpoint_user') || 'admin',
+  );
   const [messages, setMessages] = useState<MessageItem[]>([]);
-  const [tab, setTab] = useState<TabKey>('contact');
+  const [tab, setTab] = useState<TabKey>('overview');
+  const [searchMsg, setSearchMsg] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [uploadingKey, setUploadingKey] = useState<keyof MediaConfig | null>(null);
+  const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
 
   useEffect(() => {
@@ -47,7 +62,7 @@ export default function AdminPage() {
         const items = (await res.json()) as MessageItem[];
         setMessages(items);
       } catch {
-        setStatus('API tidak tersedia. Jalankan npm run dev:api.');
+        setStatus('API tidak tersedia. Pastikan server Node.js berjalan.');
       }
     }
 
@@ -57,6 +72,17 @@ export default function AdminPage() {
       controller.abort();
     };
   }, [token]);
+
+  const filteredMessages = useMemo(() => {
+    const q = searchMsg.trim().toLowerCase();
+    if (!q) return messages;
+    return messages.filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        m.contact.toLowerCase().includes(q) ||
+        m.message.toLowerCase().includes(q),
+    );
+  }, [messages, searchMsg]);
 
   const login = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -91,8 +117,9 @@ export default function AdminPage() {
     setStatus('Sesi admin diakhiri.');
   };
 
-  const saveAll = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const persistConfig = async (nextConfig: SiteConfig, message = 'Perubahan tersimpan ke database.') => {
+    setSaving(true);
+    setStatus('');
     try {
       const res = await fetch('/api/admin/config', {
         method: 'PUT',
@@ -100,7 +127,7 @@ export default function AdminPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(siteConfig),
+        body: JSON.stringify(nextConfig),
       });
       if (!res.ok) throw new Error();
       const updated = (await res.json()) as Partial<SiteConfig>;
@@ -112,10 +139,55 @@ export default function AdminPage() {
           Array.isArray(updated.brands) && updated.brands.length > 0
             ? updated.brands
             : prev.brands,
+        media: updated.media ? { ...prev.media, ...updated.media } : prev.media,
       }));
-      setStatus('Semua perubahan berhasil disimpan ke database.');
+      setStatus(message);
     } catch {
-      setStatus('Gagal menyimpan perubahan.');
+      setStatus('Gagal menyimpan perubahan ke server.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveForm = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await persistConfig(siteConfig);
+  };
+
+  const handleMediaFile = async (key: keyof MediaConfig, file: File) => {
+    if (file.size > 2 * 1024 * 1024) {
+      setStatus('Ukuran file maksimal 2 MB.');
+      return;
+    }
+    setUploadingKey(key);
+    setStatus('');
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ''));
+        reader.onerror = () => reject(new Error('Read error'));
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch('/api/admin/media', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ mimeType: file.type, base64 }),
+      });
+      if (!res.ok) throw new Error();
+      const { url } = (await res.json()) as { url: string };
+      const nextConfig: SiteConfig = {
+        ...siteConfig,
+        media: { ...siteConfig.media, [key]: url },
+      };
+      await persistConfig(nextConfig, 'Gambar diunggah & disimpan ke database.');
+    } catch {
+      setStatus('Gagal mengunggah gambar. Gunakan format WebP, PNG, JPG, atau SVG (maks 2 MB).');
+    } finally {
+      setUploadingKey(null);
     }
   };
 
@@ -132,7 +204,7 @@ export default function AdminPage() {
       });
       if (!res.ok) throw new Error();
       setNewPassword('');
-      setStatus('Kata sandi admin berhasil diperbarui di database.');
+      setStatus('Kata sandi admin berhasil diperbarui.');
     } catch {
       setStatus('Gagal memperbarui kata sandi (minimal 6 karakter).');
     }
@@ -146,6 +218,7 @@ export default function AdminPage() {
       });
       if (!res.ok) throw new Error();
       setMessages((prev) => prev.filter((m) => m.id !== id));
+      setStatus('Pesan dihapus.');
     } catch {
       setStatus('Gagal menghapus pesan.');
     }
@@ -168,7 +241,7 @@ export default function AdminPage() {
             />
             <img
               className="admin-login__mascot"
-              src="/assets/maskotir.webp"
+              src={siteConfig.media.mascotUrl}
               alt=""
               width={600}
               height={900}
@@ -180,7 +253,7 @@ export default function AdminPage() {
             <p className="eyebrow">IRPOINT / ADMIN</p>
             <h1>Masuk ke panel</h1>
             <p className="admin-login__subtitle">
-              Kelola konten beranda, informasi unit usaha, kontak, dan pesan masuk.
+              Kelola konten beranda, lini usaha, gambar, kontak, dan pesan masuk.
             </p>
 
             <form className="admin-login__form" onSubmit={login}>
@@ -210,7 +283,7 @@ export default function AdminPage() {
             </form>
 
             {status && (
-              <p className="admin-page__status" role="status">
+              <p className="admin-console__toast admin-console__toast--inline" role="status">
                 {status}
               </p>
             )}
@@ -220,141 +293,244 @@ export default function AdminPage() {
     );
   }
 
+  const activeContacts = Object.values(siteConfig.contact).filter((v) => v.trim()).length;
+
   return (
-    <main className="admin-page shell">
-      <p className="eyebrow">IRPOINT / ADMIN · {adminUser.toUpperCase()}</p>
-      <div className="admin-page__head">
-        <h1>Kelola ekosistem</h1>
-        <button type="button" className="btn btn--outline btn--sm" onClick={logout}>
-          Keluar
-        </button>
-      </div>
+    <main className="admin-console shell">
+      <div className="admin-console__shell">
+        <aside className="admin-console__sidebar">
+          <div className="admin-console__brand">
+            <span className="admin-console__avatar">IR</span>
+            <div>
+              <strong>IRPoint Console</strong>
+              <small>@{adminUser}</small>
+            </div>
+          </div>
 
-      <div className="admin-page__tabs" role="tablist">
-        {(
-          [
-            ['contact', 'Kontak'],
-            ['home', 'Beranda'],
-            ['brands', 'Lini Usaha'],
-            ['messages', `Pesan (${messages.length})`],
-            ['security', 'Akun'],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            className={tab === key ? 'btn btn--primary btn--sm' : 'btn btn--outline btn--sm'}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+          <nav className="admin-console__nav" aria-label="Menu admin">
+            {(
+              [
+                ['overview', 'Ringkasan'],
+                ['contact', 'Kontak & Tautan'],
+                ['home', 'Beranda & Pilar'],
+                ['brands', 'Lini Usaha & Layanan'],
+                ['media', 'Gambar & Media'],
+                ['messages', `Pesan Masuk (${messages.length})`],
+                ['security', 'Akun & Sandi'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={
+                  tab === key
+                    ? 'admin-console__nav-item admin-console__nav-item--active'
+                    : 'admin-console__nav-item'
+                }
+                onClick={() => {
+                  setTab(key);
+                  setStatus('');
+                }}
+              >
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
 
-      {tab === 'messages' ? (
-        <div className="admin-page__messages">
-          {messages.length === 0 && <p>Belum ada pesan masuk.</p>}
-          {messages.map((m) => (
-            <article key={m.id}>
-              <div className="admin-page__msg-top">
-                <strong>{m.name}</strong>
-                <button
-                  type="button"
-                  className="btn btn--outline btn--sm"
-                  onClick={() => deleteMessage(m.id)}
-                >
-                  Hapus
-                </button>
+          <div className="admin-console__sidebar-foot">
+            <Link to="/" className="btn btn--outline btn--sm">
+              Lihat Web ↗
+            </Link>
+            <button type="button" className="btn btn--outline btn--sm" onClick={logout}>
+              Keluar
+            </button>
+          </div>
+        </aside>
+
+        <section className="admin-console__main">
+          <header className="admin-console__topbar">
+            <div>
+              <p className="eyebrow">PANEL PENGELOLAAN</p>
+              <h1>
+                {tab === 'overview' && 'Ringkasan Ekosistem'}
+                {tab === 'contact' && 'Kontak & Tautan'}
+                {tab === 'home' && 'Beranda & Tentang Kami'}
+                {tab === 'brands' && 'Lini Usaha & Layanan'}
+                {tab === 'media' && 'Gambar & Media'}
+                {tab === 'messages' && 'Pesan Masuk'}
+                {tab === 'security' && 'Akun & Keamanan'}
+              </h1>
+            </div>
+            {status && (
+              <div className="admin-console__toast" role="status">
+                {status}
               </div>
-              <small>
-                {m.contact} · {m.createdAt}
-              </small>
-              <p>{m.message}</p>
-            </article>
-          ))}
-        </div>
-      ) : tab === 'security' ? (
-        <form className="admin-page__card" onSubmit={updatePassword}>
-          <label>
-            Username aktif
-            <input value={adminUser} disabled />
-          </label>
-          <label>
-            Kata sandi baru
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Minimal 6 karakter"
-            />
-          </label>
-          <button className="btn btn--primary" type="submit">
-            Perbarui kata sandi
-          </button>
-        </form>
-      ) : (
-        <form className="admin-page__card" onSubmit={saveAll}>
+            )}
+          </header>
+
+          {tab === 'overview' && (
+            <div className="admin-console__overview">
+              <div className="admin-console__stats">
+                <article className="admin-stat">
+                  <span>Unit Usaha</span>
+                  <strong>{siteConfig.brands.length}</strong>
+                  <small>Store, Sikuota, Works</small>
+                </article>
+                <article className="admin-stat">
+                  <span>Pesan Masuk</span>
+                  <strong>{messages.length}</strong>
+                  <small>Dari form kontak publik</small>
+                </article>
+                <article className="admin-stat">
+                  <span>Saluran Kontak</span>
+                  <strong>{activeContacts}/3</strong>
+                  <small>WhatsApp, Email, Telegram</small>
+                </article>
+                <article className="admin-stat">
+                  <span>Slot Media</span>
+                  <strong>{MEDIA_SLOTS.length}</strong>
+                  <small>Tersimpan dinamis di DB</small>
+                </article>
+              </div>
+
+              <div className="admin-console__quick">
+                <h2>Aksi Cepat</h2>
+                <div className="admin-console__quick-grid">
+                  <button type="button" onClick={() => setTab('media')}>
+                    <strong>Ganti Maskot &amp; Gambar</strong>
+                    <span>Unggah aset WebP/PNG/SVG langsung ke database</span>
+                  </button>
+                  <button type="button" onClick={() => setTab('brands')}>
+                    <strong>Edit Lini Usaha &amp; Layanan</strong>
+                    <span>Ubah judul, deskripsi, dan 3 kartu layanan per unit</span>
+                  </button>
+                  <button type="button" onClick={() => setTab('contact')}>
+                    <strong>Atur Kontak Publik</strong>
+                    <span>Perbarui WhatsApp, Email, dan Telegram</span>
+                  </button>
+                  <button type="button" onClick={() => setTab('messages')}>
+                    <strong>Periksa Pesan ({messages.length})</strong>
+                    <span>Baca atau hapus pesan dari pengunjung</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {tab === 'contact' && (
-            <>
-              {(['whatsapp', 'email', 'telegram'] as const).map((key) => (
-                <label key={key}>
-                  {key}
+            <form className="admin-console__panel" onSubmit={handleSaveForm}>
+              <div className="admin-console__grid-2">
+                <label>
+                  WhatsApp (contoh: 6281234567890)
                   <input
-                    value={siteConfig.contact[key]}
+                    value={siteConfig.contact.whatsapp}
                     onChange={(e) =>
                       setSiteConfig({
                         ...siteConfig,
-                        contact: { ...siteConfig.contact, [key]: e.target.value },
+                        contact: { ...siteConfig.contact, whatsapp: e.target.value },
+                      })
+                    }
+                    placeholder="628..."
+                  />
+                </label>
+                <label>
+                  Email
+                  <input
+                    type="email"
+                    value={siteConfig.contact.email}
+                    onChange={(e) =>
+                      setSiteConfig({
+                        ...siteConfig,
+                        contact: { ...siteConfig.contact, email: e.target.value },
+                      })
+                    }
+                    placeholder="halo@irpointstore.com"
+                  />
+                </label>
+              </div>
+              <label>
+                Telegram (contoh: @irpointstore)
+                <input
+                  value={siteConfig.contact.telegram}
+                  onChange={(e) =>
+                    setSiteConfig({
+                      ...siteConfig,
+                      contact: { ...siteConfig.contact, telegram: e.target.value },
+                    })
+                  }
+                  placeholder="@username"
+                />
+              </label>
+              <button className="btn btn--primary" type="submit" disabled={saving}>
+                {saving ? 'Menyimpan...' : 'Simpan kontak'}
+              </button>
+            </form>
+          )}
+
+          {tab === 'home' && (
+            <form className="admin-console__panel" onSubmit={handleSaveForm}>
+              <h2 className="admin-console__section-title">Hero Beranda</h2>
+              <div className="admin-console__grid-2">
+                <label>
+                  Eyebrow Hero
+                  <input
+                    value={siteConfig.hero.eyebrow}
+                    onChange={(e) =>
+                      setSiteConfig({
+                        ...siteConfig,
+                        hero: { ...siteConfig.hero, eyebrow: e.target.value },
                       })
                     }
                   />
                 </label>
-              ))}
-            </>
-          )}
-
-          {tab === 'home' && (
-            <>
-              <label>
-                Eyebrow Hero
-                <input
-                  value={siteConfig.hero.eyebrow}
-                  onChange={(e) =>
-                    setSiteConfig({
-                      ...siteConfig,
-                      hero: { ...siteConfig.hero, eyebrow: e.target.value },
-                    })
-                  }
-                />
-              </label>
-              <label>
-                Judul Awal Hero
-                <input
-                  value={siteConfig.hero.titlePrefix}
-                  onChange={(e) =>
-                    setSiteConfig({
-                      ...siteConfig,
-                      hero: { ...siteConfig.hero, titlePrefix: e.target.value },
-                    })
-                  }
-                />
-              </label>
-              <label>
-                Aksen Judul Hero
-                <input
-                  value={siteConfig.hero.titleAccent}
-                  onChange={(e) =>
-                    setSiteConfig({
-                      ...siteConfig,
-                      hero: { ...siteConfig.hero, titleAccent: e.target.value },
-                    })
-                  }
-                />
-              </label>
+                <label>
+                  Judul Awal Hero
+                  <input
+                    value={siteConfig.hero.titlePrefix}
+                    onChange={(e) =>
+                      setSiteConfig({
+                        ...siteConfig,
+                        hero: { ...siteConfig.hero, titlePrefix: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Aksen Judul Hero
+                  <input
+                    value={siteConfig.hero.titleAccent}
+                    onChange={(e) =>
+                      setSiteConfig({
+                        ...siteConfig,
+                        hero: { ...siteConfig.hero, titleAccent: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Tombol Utama / Sekunder
+                  <div className="admin-console__inline-inputs">
+                    <input
+                      value={siteConfig.hero.primaryCta}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          hero: { ...siteConfig.hero, primaryCta: e.target.value },
+                        })
+                      }
+                    />
+                    <input
+                      value={siteConfig.hero.secondaryCta}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          hero: { ...siteConfig.hero, secondaryCta: e.target.value },
+                        })
+                      }
+                    />
+                  </div>
+                </label>
+              </div>
               <label>
                 Deskripsi Hero
                 <textarea
@@ -368,8 +544,36 @@ export default function AdminPage() {
                   }
                 />
               </label>
+
+              <h2 className="admin-console__section-title">Tentang Kami &amp; 3 Pilar</h2>
+              <div className="admin-console__grid-2">
+                <label>
+                  Judul Awal
+                  <input
+                    value={siteConfig.about.titlePrefix}
+                    onChange={(e) =>
+                      setSiteConfig({
+                        ...siteConfig,
+                        about: { ...siteConfig.about, titlePrefix: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Aksen Judul
+                  <input
+                    value={siteConfig.about.titleAccent}
+                    onChange={(e) =>
+                      setSiteConfig({
+                        ...siteConfig,
+                        about: { ...siteConfig.about, titleAccent: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+              </div>
               <label>
-                Tentang Kami — Deskripsi
+                Deskripsi Tentang Kami
                 <textarea
                   rows={3}
                   value={siteConfig.about.text}
@@ -381,62 +585,293 @@ export default function AdminPage() {
                   }
                 />
               </label>
-            </>
+
+              <div className="admin-console__pillars-edit">
+                {siteConfig.about.pillars.map((pillar, idx) => (
+                  <div key={idx} className="admin-console__subcard">
+                    <label>
+                      Judul Pilar {idx + 1}
+                      <input
+                        value={pillar.title}
+                        onChange={(e) => {
+                          const pillars = siteConfig.about.pillars.map((p, i) =>
+                            i === idx ? { ...p, title: e.target.value } : p,
+                          );
+                          setSiteConfig({
+                            ...siteConfig,
+                            about: { ...siteConfig.about, pillars },
+                          });
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Deskripsi Pilar {idx + 1}
+                      <textarea
+                        rows={2}
+                        value={pillar.desc}
+                        onChange={(e) => {
+                          const pillars = siteConfig.about.pillars.map((p, i) =>
+                            i === idx ? { ...p, desc: e.target.value } : p,
+                          );
+                          setSiteConfig({
+                            ...siteConfig,
+                            about: { ...siteConfig.about, pillars },
+                          });
+                        }}
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+
+              <button className="btn btn--primary" type="submit" disabled={saving}>
+                {saving ? 'Menyimpan...' : 'Simpan beranda & pilar'}
+              </button>
+            </form>
           )}
 
-          {tab === 'brands' &&
-            siteConfig.brands.map((brand, bIdx) => (
-              <fieldset key={brand.id} className="admin-page__fieldset">
-                <legend>{brand.name}</legend>
-                <label>
-                  Peran / Subjudul
-                  <input
-                    value={brand.role}
-                    onChange={(e) => {
-                      const nextBrands = siteConfig.brands.map((b, i) =>
-                        i === bIdx ? { ...b, role: e.target.value } : b,
-                      );
-                      setSiteConfig({ ...siteConfig, brands: nextBrands });
-                    }}
-                  />
-                </label>
-                <label>
-                  Headline
-                  <input
-                    value={brand.title}
-                    onChange={(e) => {
-                      const nextBrands = siteConfig.brands.map((b, i) =>
-                        i === bIdx ? { ...b, title: e.target.value } : b,
-                      );
-                      setSiteConfig({ ...siteConfig, brands: nextBrands });
-                    }}
-                  />
-                </label>
-                <label>
-                  Deskripsi
-                  <textarea
-                    rows={2}
-                    value={brand.intro}
-                    onChange={(e) => {
-                      const nextBrands = siteConfig.brands.map((b, i) =>
-                        i === bIdx ? { ...b, intro: e.target.value } : b,
-                      );
-                      setSiteConfig({ ...siteConfig, brands: nextBrands });
-                    }}
-                  />
-                </label>
-              </fieldset>
-            ))}
+          {tab === 'brands' && (
+            <form className="admin-console__panel" onSubmit={handleSaveForm}>
+              {siteConfig.brands.map((brand, bIdx) => (
+                <fieldset key={brand.id} className="admin-console__fieldset">
+                  <legend>{brand.name}</legend>
+                  <div className="admin-console__grid-2">
+                    <label>
+                      Nama Usaha
+                      <input
+                        value={brand.name}
+                        onChange={(e) => {
+                          const brands = siteConfig.brands.map((b, i) =>
+                            i === bIdx ? { ...b, name: e.target.value } : b,
+                          );
+                          setSiteConfig({ ...siteConfig, brands });
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Kategori
+                      <input
+                        value={brand.category}
+                        onChange={(e) => {
+                          const brands = siteConfig.brands.map((b, i) =>
+                            i === bIdx ? { ...b, category: e.target.value } : b,
+                          );
+                          setSiteConfig({ ...siteConfig, brands });
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Peran / Subjudul
+                      <input
+                        value={brand.role}
+                        onChange={(e) => {
+                          const brands = siteConfig.brands.map((b, i) =>
+                            i === bIdx ? { ...b, role: e.target.value } : b,
+                          );
+                          setSiteConfig({ ...siteConfig, brands });
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Headline Halaman
+                      <input
+                        value={brand.title}
+                        onChange={(e) => {
+                          const brands = siteConfig.brands.map((b, i) =>
+                            i === bIdx ? { ...b, title: e.target.value } : b,
+                          );
+                          setSiteConfig({ ...siteConfig, brands });
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <label>
+                    Deskripsi Usaha
+                    <textarea
+                      rows={2}
+                      value={brand.intro}
+                      onChange={(e) => {
+                        const brands = siteConfig.brands.map((b, i) =>
+                          i === bIdx ? { ...b, intro: e.target.value } : b,
+                        );
+                        setSiteConfig({ ...siteConfig, brands });
+                      }}
+                    />
+                  </label>
 
-          <button className="btn btn--primary" type="submit">
-            Simpan semua perubahan
-          </button>
-        </form>
-      )}
+                  <div className="admin-console__services-edit">
+                    {brand.services.map((svc, sIdx) => (
+                      <div key={sIdx} className="admin-console__subcard">
+                        <label>
+                          Layanan 0{sIdx + 1}
+                          <input
+                            value={svc.title}
+                            onChange={(e) => {
+                              const brands = siteConfig.brands.map((b, i) => {
+                                if (i !== bIdx) return b;
+                                const services = b.services.map((s, si) =>
+                                  si === sIdx ? { ...s, title: e.target.value } : s,
+                                );
+                                return { ...b, services };
+                              });
+                              setSiteConfig({ ...siteConfig, brands });
+                            }}
+                          />
+                        </label>
+                        <label>
+                          Penjelasan
+                          <textarea
+                            rows={2}
+                            value={svc.desc}
+                            onChange={(e) => {
+                              const brands = siteConfig.brands.map((b, i) => {
+                                if (i !== bIdx) return b;
+                                const services = b.services.map((s, si) =>
+                                  si === sIdx ? { ...s, desc: e.target.value } : s,
+                                );
+                                return { ...b, services };
+                              });
+                              setSiteConfig({ ...siteConfig, brands });
+                            }}
+                          />
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
 
-      <p className="admin-page__status" role="status">
-        {status}
-      </p>
+              <button className="btn btn--primary" type="submit" disabled={saving}>
+                {saving ? 'Menyimpan...' : 'Simpan semua lini usaha'}
+              </button>
+            </form>
+          )}
+
+          {tab === 'media' && (
+            <form className="admin-console__panel" onSubmit={handleSaveForm}>
+              <div className="admin-console__media-grid">
+                {MEDIA_SLOTS.map((slot) => (
+                  <article key={slot.key} className="admin-media-card">
+                    <div className="admin-media-card__preview">
+                      <img src={siteConfig.media[slot.key]} alt={slot.label} />
+                    </div>
+                    <div className="admin-media-card__info">
+                      <strong>{slot.label}</strong>
+                      <small>{slot.hint}</small>
+                      <input
+                        value={siteConfig.media[slot.key]}
+                        onChange={(e) =>
+                          setSiteConfig({
+                            ...siteConfig,
+                            media: { ...siteConfig.media, [slot.key]: e.target.value },
+                          })
+                        }
+                      />
+                      <div className="admin-media-card__actions">
+                        <label className="btn btn--outline btn--sm admin-media-card__upload">
+                          {uploadingKey === slot.key ? 'Mengunggah...' : 'Unggah Gambar'}
+                          <input
+                            type="file"
+                            accept="image/webp,image/png,image/jpeg,image/svg+xml"
+                            hidden
+                            disabled={uploadingKey === slot.key}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleMediaFile(slot.key, file);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          className="btn btn--outline btn--sm"
+                          onClick={() =>
+                            setSiteConfig({
+                              ...siteConfig,
+                              media: {
+                                ...siteConfig.media,
+                                [slot.key]: defaultSiteConfig.media[slot.key],
+                              },
+                            })
+                          }
+                        >
+                          Default
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <button className="btn btn--primary" type="submit" disabled={saving}>
+                {saving ? 'Menyimpan...' : 'Simpan URL gambar'}
+              </button>
+            </form>
+          )}
+
+          {tab === 'messages' && (
+            <div className="admin-console__panel">
+              <div className="admin-console__search">
+                <input
+                  type="search"
+                  placeholder="Cari nama, kontak, atau isi pesan..."
+                  value={searchMsg}
+                  onChange={(e) => setSearchMsg(e.target.value)}
+                />
+              </div>
+
+              <div className="admin-console__messages">
+                {filteredMessages.length === 0 && (
+                  <p className="admin-console__empty">Tidak ada pesan masuk yang cocok.</p>
+                )}
+                {filteredMessages.map((m) => (
+                  <article key={m.id} className="admin-msg-card">
+                    <div className="admin-msg-card__top">
+                      <div>
+                        <strong>{m.name}</strong>
+                        <small>
+                          {m.contact} · {new Date(m.createdAt).toLocaleString('id-ID')}
+                        </small>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn--outline btn--sm"
+                        onClick={() => deleteMessage(m.id)}
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                    <p>{m.message}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'security' && (
+            <form className="admin-console__panel" onSubmit={updatePassword}>
+              <label>
+                Username aktif
+                <input value={adminUser} disabled />
+              </label>
+              <label>
+                Kata sandi baru
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minimal 6 karakter"
+                />
+              </label>
+              <button className="btn btn--primary" type="submit">
+                Perbarui kata sandi
+              </button>
+            </form>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

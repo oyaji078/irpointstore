@@ -20,7 +20,7 @@ const BIRDS = [1, 2, 3, 4] as const;
 
 export function HomePage() {
   const { siteConfig } = useContact();
-  const { hero, about, brands } = siteConfig;
+  const { hero, about, brands, media } = siteConfig;
 
   useDocumentMeta({
     title: 'IRPoint Store — Ekosistem Digital, Perangkat, Kuota & Studio Teknologi',
@@ -66,7 +66,7 @@ export function HomePage() {
 
           <img
             className="papercut-diorama__mascot"
-            src="/assets/maskotir.webp"
+            src={media.mascotUrl}
             alt="Maskot IRPoint"
             width={600}
             height={900}
