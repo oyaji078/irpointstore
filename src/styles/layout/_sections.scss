@@ -63,11 +63,11 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 32px, 0);
   transition:
-    opacity 0.68s $ease-out-expo,
-    transform 0.68s $ease-out-expo,
-    clip-path 0.72s $ease-out-expo;
+    opacity 0.72s $ease-out-expo,
+    transform 0.72s $ease-out-expo,
+    clip-path 0.76s $ease-out-expo;
 
   &.is-visible {
     opacity: 1;
@@ -82,31 +82,31 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
 // 2. Slide In (left, right, up, down)
 [data-reveal='slide-left'] {
-  transform: translate3d(-32px, 0, 0);
+  transform: translate3d(-48px, 0, 0);
 }
 
 [data-reveal='slide-right'] {
-  transform: translate3d(32px, 0, 0);
+  transform: translate3d(48px, 0, 0);
 }
 
 [data-reveal='slide-down'] {
-  transform: translate3d(0, -24px, 0);
+  transform: translate3d(0, -32px, 0);
 }
 
 // 3. Zoom In / Zoom Out
 [data-reveal='zoom-in'] {
-  transform: scale3d(0.93, 0.93, 1);
+  transform: scale3d(0.88, 0.88, 1);
 }
 
 [data-reveal='zoom-out'] {
-  transform: scale3d(1.06, 1.06, 1);
+  transform: scale3d(1.08, 1.08, 1);
 }
 
 // 4. Text Reveal / Masking (emerges cleanly from behind baseline mask)
 [data-reveal='mask'] {
   opacity: 0;
   clip-path: inset(0 0 100% 0);
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 24px, 0);
 
   &.is-visible {
     opacity: 1;
@@ -117,7 +117,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
 // 5. Rotate / Flip (3D perspective subtle flip)
 [data-reveal='flip'] {
-  transform: perspective(900px) rotateX(12deg) translate3d(0, 18px, 0);
+  transform: perspective(900px) rotateX(18deg) translate3d(0, 28px, 0);
   transform-origin: top center;
 }
 
