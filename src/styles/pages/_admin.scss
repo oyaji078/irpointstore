@@ -382,8 +382,13 @@
 
   &__inline-inputs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
+    align-items: center;
+
+    @include mq($bp-mobile) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   &__pillars-edit,
@@ -502,6 +507,7 @@
   &__info {
     display: grid;
     gap: 8px;
+    min-width: 0;
 
     strong {
       font-family: $font-display;

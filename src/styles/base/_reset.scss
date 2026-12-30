@@ -10,11 +10,13 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: #{$header-height + 16px};
   overflow-x: clip;
+  width: 100%;
 }
 
 body {
   margin: 0;
   min-width: 320px;
+  width: 100%;
   overflow-x: clip;
   font-family: $font-sans;
   color: var(--text-primary);
@@ -22,6 +24,12 @@ body {
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   line-height: 1.6;
+}
+
+main {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 h1,

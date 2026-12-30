@@ -147,6 +147,7 @@
 // AEO / GEO structured comparison table + Q&A section
 .aeo-section {
   background: var(--surface-paper);
+  overflow-x: clip;
 
   &__meta {
     margin-top: 8px;
@@ -155,6 +156,8 @@
   }
 
   &__table-wrap {
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
     border-radius: 12px;
     border: 1px solid var(--border-paper);
