@@ -9,7 +9,7 @@
     "dev:web": "vite",
     "dev:api": "tsx --tsconfig tsconfig.api.json api/main.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.api.json",
-    "build": "vite build && tsc -p tsconfig.api.json",
+    "build": "vite build && tsc -p tsconfig.api.json && node -e \"import('node:fs').then(fs=>fs.cpSync('dist','api-dist/public',{recursive:true}))\"",
     "start": "node api-dist/main.js",
     "preview": "vite preview"
   },

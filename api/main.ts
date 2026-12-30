@@ -223,9 +223,14 @@ class AppModule {}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: true });
-  const distDir = join(process.cwd(), 'dist');
+  const candidates = [
+    join(import.meta.dirname, 'public'),
+    join(process.cwd(), 'dist'),
+    join(process.cwd(), 'public'),
+  ];
+  const distDir = candidates.find((dir) => existsSync(join(dir, 'index.html')));
 
-  if (existsSync(distDir)) {
+  if (distDir) {
     const server = app.getHttpAdapter().getInstance() as Express;
     server.use(express.static(distDir));
     server.use((req: Request, res: Response, next: NextFunction) => {
