@@ -41,24 +41,49 @@
     }
   }
 
-  // Lightweight static paper-cut layers (no heavy scroll-driven full-canvas re-rasterization)
+  // Deep stacked paper-cut layers with static directional paper shadows (zero animation lag)
   &__layer--sun {
+    z-index: 1;
+    transform: scale(1.28) translate3d(0, -2%, 0);
+    filter: drop-shadow(0 18px 32px rgba(185, 28, 28, 0.24));
     animation: diorama-enter-fade 0.6s ease-out both;
   }
 
   &__layer--clouds {
+    z-index: 2;
+    filter: drop-shadow(0 10px 16px rgba(17, 33, 29, 0.11));
     animation: cloud-loop-a 48s linear infinite;
   }
 
   &__layer--clouds-b {
-    opacity: 0.65;
+    z-index: 2;
+    opacity: 0.7;
+    filter: drop-shadow(0 8px 14px rgba(17, 33, 29, 0.09));
     animation: cloud-loop-b 64s linear infinite -26s;
   }
 
-  &__layer--mountains,
-  &__layer--bridge,
-  &__layer--mist,
+  &__layer--mountains {
+    z-index: 3;
+    filter: drop-shadow(0 -8px 20px rgba(17, 33, 29, 0.16));
+    animation: diorama-enter-fade 0.7s ease-out both;
+  }
+
+  &__layer--bridge {
+    z-index: 5;
+    filter: drop-shadow(0 -8px 18px rgba(17, 33, 29, 0.18));
+    animation: diorama-enter-fade 0.7s ease-out both;
+  }
+
   &__layer--trees {
+    z-index: 6;
+    transform: scale(1.04) translate3d(0, 1%, 0);
+    filter: drop-shadow(0 -12px 24px rgba(17, 33, 29, 0.24));
+    animation: diorama-enter-fade 0.7s ease-out both;
+  }
+
+  &__layer--mist {
+    z-index: 7;
+    filter: drop-shadow(0 -12px 24px rgba(17, 33, 29, 0.15));
     animation: diorama-enter-fade 0.7s ease-out both;
   }
 
@@ -66,12 +91,13 @@
   &__mascot {
     position: absolute;
     z-index: 4;
-    top: 16%;
+    top: 15%;
     left: 50%;
-    height: 44%;
+    height: 46%;
     width: auto;
-    max-width: 340px;
+    max-width: 350px;
     object-fit: contain;
+    filter: drop-shadow(0 18px 26px rgba(17, 33, 29, 0.24));
     pointer-events: none;
     animation:
       mascot-enter 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both,
