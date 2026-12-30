@@ -22,9 +22,17 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync,
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
 
-type Contact = { whatsapp: string; email: string; telegram: string };
+type Contact = {
+  whatsapp: string;
+  email: string;
+  telegram: string;
+  instagram?: string;
+  tiktok?: string;
+  socialUrl?: string;
+};
 type BrandContacts = Record<string, Contact>;
 type StoredConfig = {
+  contactMode?: 'shared' | 'per-unit';
   contact?: Contact;
   brandContacts?: BrandContacts;
   hero?: Record<string, unknown>;
@@ -52,7 +60,14 @@ const configPath = join(dataDir, 'config.json');
 const messagesPath = join(dataDir, 'messages.json');
 const usersPath = join(dataDir, 'users.json');
 const sessions = new Map<string, string>();
-const defaultContact: Contact = { whatsapp: '', email: '', telegram: '' };
+const defaultContact: Contact = {
+  whatsapp: '',
+  email: '',
+  telegram: '',
+  instagram: '',
+  tiktok: '',
+  socialUrl: '',
+};
 
 const ALLOWED_MIME = new Set(['image/webp', 'image/png', 'image/jpeg', 'image/svg+xml']);
 
@@ -186,7 +201,8 @@ class ApiController implements OnModuleInit {
     }
 
     return {
-      contact: saved.contact ?? defaultContact,
+      contactMode: saved.contactMode ?? 'per-unit',
+      contact: { ...defaultContact, ...(saved.contact ?? {}) },
       brandContacts: saved.brandContacts ?? null,
       hero: saved.hero ?? null,
       about: saved.about ?? null,
@@ -475,7 +491,8 @@ class ApiController implements OnModuleInit {
 
     const current = await this.config();
     const next: StoredConfig = {
-      contact,
+      contactMode: body.contactMode ?? current.contactMode ?? 'per-unit',
+      contact: { ...defaultContact, ...contact },
       brandContacts: body.brandContacts ?? current.brandContacts ?? undefined,
       hero: body.hero ?? current.hero ?? undefined,
       about: body.about ?? current.about ?? undefined,

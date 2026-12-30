@@ -4,6 +4,7 @@ import { ContactProvider, useContact } from './context/ContactContext';
 import { ScrollTop } from './components/ScrollTop';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
+import { FloatingContact } from './components/FloatingContact';
 import { BrandPage } from './pages/BrandPage';
 import { HomePage } from './pages/HomePage';
 import { SitemapPage } from './pages/SitemapPage';
@@ -45,6 +46,7 @@ export function App() {
         <SiteHeader />
         <AppRoutes />
         <SiteFooter />
+        <FloatingContact />
       </BrowserRouter>
     </ContactProvider>
   );

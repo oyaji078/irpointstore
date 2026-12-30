@@ -8,13 +8,8 @@ interface ContactSectionProps {
 }
 
 export function ContactSection({ brandId, brandName }: ContactSectionProps) {
-  const { siteConfig } = useContact();
-  const unitContact =
-    (brandId && siteConfig.brandContacts[brandId]) || siteConfig.contact;
-  const hasUnitContact = Boolean(
-    unitContact.whatsapp.trim() || unitContact.email.trim() || unitContact.telegram.trim(),
-  );
-  const contact = hasUnitContact ? unitContact : siteConfig.contact;
+  const { resolveContact } = useContact();
+  const contact = resolveContact(brandId);
 
   const [status, setStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -92,9 +87,51 @@ export function ContactSection({ brandId, brandName }: ContactSectionProps) {
               </a>
             )}
             {contact.telegram && (
-              <a href={`https://t.me/${contact.telegram.replace('@', '')}`}>
+              <a
+                href={
+                  contact.telegram.startsWith('http')
+                    ? contact.telegram
+                    : `https://t.me/${contact.telegram.replace(/^@/, '')}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <strong>Telegram {brandName ? brandName : ''}</strong>
                 <span>{contact.telegram} ↗</span>
+              </a>
+            )}
+            {contact.instagram && (
+              <a
+                href={
+                  contact.instagram.startsWith('http')
+                    ? contact.instagram
+                    : `https://instagram.com/${contact.instagram.replace(/^@/, '')}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <strong>Instagram {brandName ? brandName : ''}</strong>
+                <span>{contact.instagram} ↗</span>
+              </a>
+            )}
+            {contact.tiktok && (
+              <a
+                href={
+                  contact.tiktok.startsWith('http')
+                    ? contact.tiktok
+                    : `https://tiktok.com/@${contact.tiktok.replace(/^@/, '')}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <strong>TikTok {brandName ? brandName : ''}</strong>
+                <span>{contact.tiktok} ↗</span>
+              </a>
+            )}
+            {contact.socialUrl && (
+              <a href={contact.socialUrl} target="_blank" rel="noopener noreferrer">
+                <strong>Sosial Media {brandName ? brandName : ''}</strong>
+                <span>{contact.socialUrl} ↗</span>
               </a>
             )}
           </div>

@@ -1,0 +1,186 @@
+.floating-contact {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.floating-contact__panel {
+  width: min(300px, calc(100vw - 2rem));
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 1rem;
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.22);
+  padding: 0.9rem;
+  transform-origin: bottom right;
+  animation: floatingContactPop 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes floatingContactPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.floating-contact__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.floating-contact__eyebrow {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.floating-contact__title {
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.floating-contact__close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #f8fafc;
+  color: #334155;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.floating-contact__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.floating-contact__item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  color: #0f172a;
+  background: #f8fafc;
+  border: 1px solid transparent;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+
+  &:hover {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.08);
+    transform: translateX(-2px);
+  }
+}
+
+.floating-contact__badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.6rem;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: #0f172a;
+}
+
+.floating-contact__item--wa .floating-contact__badge {
+  background: #16a34a;
+}
+
+.floating-contact__item--tg .floating-contact__badge {
+  background: #0284c7;
+}
+
+.floating-contact__item--mail .floating-contact__badge {
+  background: #475569;
+}
+
+.floating-contact__item--ig .floating-contact__badge {
+  background: #db2777;
+}
+
+.floating-contact__item--tt .floating-contact__badge {
+  background: #111827;
+}
+
+.floating-contact__item--web .floating-contact__badge {
+  background: #4f46e5;
+}
+
+.floating-contact__item--form .floating-contact__badge {
+  background: #b91c1c;
+}
+
+.floating-contact__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: 0.84rem;
+    line-height: 1.2;
+  }
+
+  small {
+    font-size: 0.74rem;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.floating-contact__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #16a34a;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 12px 26px -6px rgba(22, 163, 74, 0.55);
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease;
+
+  &:hover {
+    background: #15803d;
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 640px) {
+  .floating-contact {
+    right: 0.9rem;
+    bottom: 0.9rem;
+  }
+
+  .floating-contact__trigger {
+    padding: 0.75rem 0.95rem;
+  }
+}

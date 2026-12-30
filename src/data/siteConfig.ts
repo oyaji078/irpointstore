@@ -4,8 +4,12 @@ export interface ContactInfo {
   whatsapp: string;
   email: string;
   telegram: string;
+  instagram: string;
+  tiktok: string;
+  socialUrl: string;
 }
 
+export type ContactMode = 'shared' | 'per-unit';
 export type BrandContacts = Record<string, ContactInfo>;
 
 export interface HeroContent {
@@ -44,6 +48,7 @@ export interface MediaConfig {
 }
 
 export interface SiteConfig {
+  contactMode: ContactMode;
   contact: ContactInfo;
   brandContacts: BrandContacts;
   hero: HeroContent;
@@ -53,16 +58,22 @@ export interface SiteConfig {
   media: MediaConfig;
 }
 
+export const emptyContact: ContactInfo = {
+  whatsapp: '',
+  email: '',
+  telegram: '',
+  instagram: '',
+  tiktok: '',
+  socialUrl: '',
+};
+
 export const defaultSiteConfig: SiteConfig = {
-  contact: {
-    whatsapp: '',
-    email: '',
-    telegram: '',
-  },
+  contactMode: 'per-unit',
+  contact: { ...emptyContact },
   brandContacts: {
-    store: { whatsapp: '', email: '', telegram: '' },
-    sikuota: { whatsapp: '', email: '', telegram: '' },
-    works: { whatsapp: '', email: '', telegram: '' },
+    store: { ...emptyContact },
+    sikuota: { ...emptyContact },
+    works: { ...emptyContact },
   },
   hero: {
     eyebrow: 'IRPOINT · EKOSISTEM DIGITAL',

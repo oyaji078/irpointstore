@@ -188,7 +188,8 @@ export default function AdminPage() {
       if (!res.ok) throw new Error();
       const updated = (await res.json()) as Partial<SiteConfig>;
       setSiteConfig((prev) => ({
-        contact: updated.contact ?? prev.contact,
+        contactMode: updated.contactMode ?? prev.contactMode,
+        contact: updated.contact ? { ...prev.contact, ...updated.contact } : prev.contact,
         brandContacts: updated.brandContacts
           ? { ...prev.brandContacts, ...updated.brandContacts }
           : prev.brandContacts,
@@ -318,7 +319,14 @@ export default function AdminPage() {
       brands: [...siteConfig.brands, newBrand],
       brandContacts: {
         ...siteConfig.brandContacts,
-        [id]: { whatsapp: '', email: '', telegram: '' },
+        [id]: {
+          whatsapp: '',
+          email: '',
+          telegram: '',
+          instagram: '',
+          tiktok: '',
+          socialUrl: '',
+        },
       },
     });
     setEditingBrandIdx(siteConfig.brands.length);
@@ -1053,6 +1061,27 @@ export default function AdminPage() {
           {tab === 'contact' && (
             <form className="admin-console__panel" onSubmit={handleSaveForm}>
               <fieldset className="admin-console__fieldset">
+                <legend>Mode Pengaturan Kontak</legend>
+                <div className="admin-console__grid-2">
+                  <label>
+                    Distribusi Kontak Lini Usaha
+                    <select
+                      value={siteConfig.contactMode}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          contactMode: e.target.value as 'shared' | 'per-unit',
+                        })
+                      }
+                    >
+                      <option value="per-unit">Terpisah per lini usaha (fallback ke utama)</option>
+                      <option value="shared">Satu kontak utama untuk semua lini usaha</option>
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset className="admin-console__fieldset">
                 <legend>Kontak Utama (Beranda / IRPoint)</legend>
                 <div className="admin-console__grid-2">
                   <label>
@@ -1082,94 +1111,196 @@ export default function AdminPage() {
                       placeholder="halo@irpointstore.com"
                     />
                   </label>
+                  <label>
+                    Telegram (contoh: @irpointstore)
+                    <input
+                      value={siteConfig.contact.telegram}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          contact: { ...siteConfig.contact, telegram: e.target.value },
+                        })
+                      }
+                      placeholder="@username"
+                    />
+                  </label>
+                  <label>
+                    Instagram (contoh: @irpointstore)
+                    <input
+                      value={siteConfig.contact.instagram}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          contact: { ...siteConfig.contact, instagram: e.target.value },
+                        })
+                      }
+                      placeholder="@username atau URL"
+                    />
+                  </label>
+                  <label>
+                    TikTok (contoh: @irpointstore)
+                    <input
+                      value={siteConfig.contact.tiktok}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          contact: { ...siteConfig.contact, tiktok: e.target.value },
+                        })
+                      }
+                      placeholder="@username atau URL"
+                    />
+                  </label>
+                  <label>
+                    Sosial Media Lainnya (URL)
+                    <input
+                      type="url"
+                      value={siteConfig.contact.socialUrl}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          contact: { ...siteConfig.contact, socialUrl: e.target.value },
+                        })
+                      }
+                      placeholder="https://..."
+                    />
+                  </label>
                 </div>
-                <label>
-                  Telegram (contoh: @irpointstore)
-                  <input
-                    value={siteConfig.contact.telegram}
-                    onChange={(e) =>
-                      setSiteConfig({
-                        ...siteConfig,
-                        contact: { ...siteConfig.contact, telegram: e.target.value },
-                      })
-                    }
-                    placeholder="@username"
-                  />
-                </label>
               </fieldset>
 
-              {siteConfig.brands.map((brand) => {
-                const unitContact = siteConfig.brandContacts[brand.id] ?? {
-                  whatsapp: '',
-                  email: '',
-                  telegram: '',
-                };
-                return (
-                  <fieldset key={brand.id} className="admin-console__fieldset">
-                    <legend>Kontak {brand.name}</legend>
-                    <div className="admin-console__grid-2">
-                      <label>
-                        WhatsApp
-                        <input
-                          value={unitContact.whatsapp}
-                          onChange={(e) =>
-                            setSiteConfig({
-                              ...siteConfig,
-                              brandContacts: {
-                                ...siteConfig.brandContacts,
-                                [brand.id]: {
-                                  ...unitContact,
-                                  whatsapp: e.target.value,
+              {siteConfig.contactMode === 'per-unit' &&
+                siteConfig.brands.map((brand) => {
+                  const unitContact = siteConfig.brandContacts[brand.id] ?? {
+                    whatsapp: '',
+                    email: '',
+                    telegram: '',
+                    instagram: '',
+                    tiktok: '',
+                    socialUrl: '',
+                  };
+                  return (
+                    <fieldset key={brand.id} className="admin-console__fieldset">
+                      <legend>Kontak {brand.name}</legend>
+                      <div className="admin-console__grid-2">
+                        <label>
+                          WhatsApp
+                          <input
+                            value={unitContact.whatsapp}
+                            onChange={(e) =>
+                              setSiteConfig({
+                                ...siteConfig,
+                                brandContacts: {
+                                  ...siteConfig.brandContacts,
+                                  [brand.id]: {
+                                    ...unitContact,
+                                    whatsapp: e.target.value,
+                                  },
                                 },
-                              },
-                            })
-                          }
-                          placeholder="628..."
-                        />
-                      </label>
-                      <label>
-                        Email
-                        <input
-                          type="email"
-                          value={unitContact.email}
-                          onChange={(e) =>
-                            setSiteConfig({
-                              ...siteConfig,
-                              brandContacts: {
-                                ...siteConfig.brandContacts,
-                                [brand.id]: {
-                                  ...unitContact,
-                                  email: e.target.value,
+                              })
+                            }
+                            placeholder="628..."
+                          />
+                        </label>
+                        <label>
+                          Email
+                          <input
+                            type="email"
+                            value={unitContact.email}
+                            onChange={(e) =>
+                              setSiteConfig({
+                                ...siteConfig,
+                                brandContacts: {
+                                  ...siteConfig.brandContacts,
+                                  [brand.id]: {
+                                    ...unitContact,
+                                    email: e.target.value,
+                                  },
                                 },
-                              },
-                            })
-                          }
-                          placeholder={`${brand.id}@irpointstore.com`}
-                        />
-                      </label>
-                    </div>
-                    <label>
-                      Telegram
-                      <input
-                        value={unitContact.telegram}
-                        onChange={(e) =>
-                          setSiteConfig({
-                            ...siteConfig,
-                            brandContacts: {
-                              ...siteConfig.brandContacts,
-                              [brand.id]: {
-                                ...unitContact,
-                                telegram: e.target.value,
-                              },
-                            },
-                          })
-                        }
-                        placeholder="@username"
-                      />
-                    </label>
-                  </fieldset>
-                );
-              })}
+                              })
+                            }
+                            placeholder={`${brand.id}@irpointstore.com`}
+                          />
+                        </label>
+                        <label>
+                          Telegram
+                          <input
+                            value={unitContact.telegram}
+                            onChange={(e) =>
+                              setSiteConfig({
+                                ...siteConfig,
+                                brandContacts: {
+                                  ...siteConfig.brandContacts,
+                                  [brand.id]: {
+                                    ...unitContact,
+                                    telegram: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                            placeholder="@username"
+                          />
+                        </label>
+                        <label>
+                          Instagram
+                          <input
+                            value={unitContact.instagram}
+                            onChange={(e) =>
+                              setSiteConfig({
+                                ...siteConfig,
+                                brandContacts: {
+                                  ...siteConfig.brandContacts,
+                                  [brand.id]: {
+                                    ...unitContact,
+                                    instagram: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                            placeholder="@username atau URL"
+                          />
+                        </label>
+                        <label>
+                          TikTok
+                          <input
+                            value={unitContact.tiktok}
+                            onChange={(e) =>
+                              setSiteConfig({
+                                ...siteConfig,
+                                brandContacts: {
+                                  ...siteConfig.brandContacts,
+                                  [brand.id]: {
+                                    ...unitContact,
+                                    tiktok: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                            placeholder="@username atau URL"
+                          />
+                        </label>
+                        <label>
+                          Sosial Media Lainnya (URL)
+                          <input
+                            type="url"
+                            value={unitContact.socialUrl}
+                            onChange={(e) =>
+                              setSiteConfig({
+                                ...siteConfig,
+                                brandContacts: {
+                                  ...siteConfig.brandContacts,
+                                  [brand.id]: {
+                                    ...unitContact,
+                                    socialUrl: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                            placeholder="https://..."
+                          />
+                        </label>
+                      </div>
+                    </fieldset>
+                  );
+                })}
 
               <button className="btn btn--primary" type="submit" disabled={saving}>
                 {saving ? 'Menyimpan...' : 'Simpan semua kontak'}
