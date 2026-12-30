@@ -532,6 +532,12 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: true });
   const server = app.getHttpAdapter().getInstance() as Express;
   server.use(express.json({ limit: '4mb' }));
+  server.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
 
   const candidates = [
     join(import.meta.dirname, 'public'),
@@ -546,6 +552,9 @@ async function bootstrap() {
       express.static(join(distDir, 'assets'), {
         maxAge: '365d',
         immutable: true,
+        setHeaders: (res) => {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        },
       }),
     );
     server.use(express.static(distDir, { maxAge: '1h', dotfiles: 'allow' }));

@@ -49,7 +49,11 @@ export function HomePage() {
                 src={`/assets/papercut/desktop/${layer.file}`}
                 alt=""
                 decoding="async"
-                fetchPriority={layer.z === 1 ? 'high' : undefined}
+                fetchPriority={
+                  layer.z === 1 || layer.cls === 'papercut-diorama__layer--clouds'
+                    ? 'high'
+                    : undefined
+                }
               />
             </picture>
           ))}

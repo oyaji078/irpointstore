@@ -25,8 +25,10 @@ export function BrandCard({ brand, index }: BrandCardProps) {
       <div className="brand-card__stage">
         <img
           className="brand-card__stage-bg"
-          src="/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp"
+          src="/assets/papercut/card-mountains.webp"
           alt=""
+          width={640}
+          height={360}
           aria-hidden="true"
           loading="lazy"
         />
