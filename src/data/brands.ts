@@ -1,4 +1,4 @@
-export type BrandId = 'store' | 'sikuota' | 'works';
+export type BrandId = string;
 
 export interface BrandService {
   title: string;
@@ -14,6 +14,7 @@ export interface Brand {
   title: string;
   intro: string;
   themeColor: string;
+  imageUrl?: string;
   services: BrandService[];
 }
 

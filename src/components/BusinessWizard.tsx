@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
-import { brands, type BrandId } from '../data/brands';
+import { useContact } from '../context/ContactContext';
+import type { BrandId } from '../data/brands';
 
 interface BusinessWizardProps {
   active?: BrandId;
 }
 
 export function BusinessWizard({ active }: BusinessWizardProps) {
+  const { siteConfig } = useContact();
+
   return (
     <nav className="wizard-nav" aria-label="Pilih unit usaha">
-      {brands.map((brand) => {
+      {siteConfig.brands.map((brand) => {
         const isActive = active === brand.id;
         return (
           <Link

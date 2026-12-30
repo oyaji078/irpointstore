@@ -19,8 +19,13 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
   });
   useReveal();
 
+  const themeVariant =
+    brand.id === 'store' || brand.id === 'sikuota' || brand.id === 'works'
+      ? brand.id
+      : 'store';
+
   return (
-    <main className="brand-page" data-brand={brand.id}>
+    <main className="brand-page" data-brand={themeVariant}>
       <section className="brand-hero papercut-band">
         <div className="papercut-band__bg" aria-hidden="true">
           <picture className="papercut-band__mountains">

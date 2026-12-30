@@ -40,7 +40,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState<TabKey>('overview');
   const [searchMsg, setSearchMsg] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [uploadingKey, setUploadingKey] = useState<keyof MediaConfig | null>(null);
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
 
@@ -196,6 +196,73 @@ export default function AdminPage() {
     } finally {
       setUploadingKey(null);
     }
+  };
+
+  const handleBrandCardImage = async (brandIdx: number, file: File) => {
+    if (file.size > 2 * 1024 * 1024) {
+      setStatus('Ukuran file maksimal 2 MB.');
+      return;
+    }
+    const uploadId = `brand-${brandIdx}`;
+    setUploadingKey(uploadId);
+    setStatus('');
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ''));
+        reader.onerror = () => reject(new Error('Read error'));
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch('/api/admin/media', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ mimeType: file.type, base64 }),
+      });
+      if (!res.ok) throw new Error();
+      const { url } = (await res.json()) as { url: string };
+      const brands = siteConfig.brands.map((b, i) =>
+        i === brandIdx ? { ...b, imageUrl: url } : b,
+      );
+      await persistConfig({ ...siteConfig, brands }, 'Gambar kartu diunggah & disimpan.');
+    } catch {
+      setStatus('Gagal mengunggah gambar kartu (maks 2 MB).');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  const addBusinessUnit = () => {
+    const num = siteConfig.brands.length + 1;
+    const id = `unit-${Date.now().toString(36)}`;
+    const newBrand = {
+      id,
+      name: `Lini Usaha ${num}`,
+      path: `/usaha-${num}`,
+      category: 'Kategori Baru',
+      role: 'Part of IRPoint Store · Layanan Baru',
+      title: 'Solusi baru dalam ekosistem IRPoint.',
+      intro: 'Deskripsi singkat layanan atau produk dari lini usaha baru Anda.',
+      themeColor: '#0c342c',
+      imageUrl: siteConfig.media.mascotUrl,
+      services: [
+        { title: 'Layanan Utama', desc: 'Penjelasan layanan utama.' },
+        { title: 'Konsultasi', desc: 'Arahan cepat sesuai kebutuhan.' },
+        { title: 'Dukungan', desc: 'Layanan purna jual terhubung.' },
+      ],
+    };
+    setSiteConfig({
+      ...siteConfig,
+      brands: [...siteConfig.brands, newBrand],
+      brandContacts: {
+        ...siteConfig.brandContacts,
+        [id]: { whatsapp: '', email: '', telegram: '' },
+      },
+    });
+    setStatus('Lini usaha baru ditambahkan. Jangan lupa klik Simpan semua lini usaha.');
   };
 
   const updatePassword = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -472,77 +539,78 @@ export default function AdminPage() {
                 </label>
               </fieldset>
 
-              {(
-                [
-                  ['store', 'Kontak IRPoint Store'],
-                  ['sikuota', 'Kontak Sikuota'],
-                  ['works', 'Kontak IRPoint Works'],
-                ] as const
-              ).map(([unitKey, title]) => (
-                <fieldset key={unitKey} className="admin-console__fieldset">
-                  <legend>{title}</legend>
-                  <div className="admin-console__grid-2">
+              {siteConfig.brands.map((brand) => {
+                const unitContact = siteConfig.brandContacts[brand.id] ?? {
+                  whatsapp: '',
+                  email: '',
+                  telegram: '',
+                };
+                return (
+                  <fieldset key={brand.id} className="admin-console__fieldset">
+                    <legend>Kontak {brand.name}</legend>
+                    <div className="admin-console__grid-2">
+                      <label>
+                        WhatsApp
+                        <input
+                          value={unitContact.whatsapp}
+                          onChange={(e) =>
+                            setSiteConfig({
+                              ...siteConfig,
+                              brandContacts: {
+                                ...siteConfig.brandContacts,
+                                [brand.id]: {
+                                  ...unitContact,
+                                  whatsapp: e.target.value,
+                                },
+                              },
+                            })
+                          }
+                          placeholder="628..."
+                        />
+                      </label>
+                      <label>
+                        Email
+                        <input
+                          type="email"
+                          value={unitContact.email}
+                          onChange={(e) =>
+                            setSiteConfig({
+                              ...siteConfig,
+                              brandContacts: {
+                                ...siteConfig.brandContacts,
+                                [brand.id]: {
+                                  ...unitContact,
+                                  email: e.target.value,
+                                },
+                              },
+                            })
+                          }
+                          placeholder={`${brand.id}@irpointstore.com`}
+                        />
+                      </label>
+                    </div>
                     <label>
-                      WhatsApp
+                      Telegram
                       <input
-                        value={siteConfig.brandContacts[unitKey].whatsapp}
+                        value={unitContact.telegram}
                         onChange={(e) =>
                           setSiteConfig({
                             ...siteConfig,
                             brandContacts: {
                               ...siteConfig.brandContacts,
-                              [unitKey]: {
-                                ...siteConfig.brandContacts[unitKey],
-                                whatsapp: e.target.value,
+                              [brand.id]: {
+                                ...unitContact,
+                                telegram: e.target.value,
                               },
                             },
                           })
                         }
-                        placeholder="628..."
+                        placeholder="@username"
                       />
                     </label>
-                    <label>
-                      Email
-                      <input
-                        type="email"
-                        value={siteConfig.brandContacts[unitKey].email}
-                        onChange={(e) =>
-                          setSiteConfig({
-                            ...siteConfig,
-                            brandContacts: {
-                              ...siteConfig.brandContacts,
-                              [unitKey]: {
-                                ...siteConfig.brandContacts[unitKey],
-                                email: e.target.value,
-                              },
-                            },
-                          })
-                        }
-                        placeholder={`${unitKey}@irpointstore.com`}
-                      />
-                    </label>
-                  </div>
-                  <label>
-                    Telegram
-                    <input
-                      value={siteConfig.brandContacts[unitKey].telegram}
-                      onChange={(e) =>
-                        setSiteConfig({
-                          ...siteConfig,
-                          brandContacts: {
-                            ...siteConfig.brandContacts,
-                            [unitKey]: {
-                              ...siteConfig.brandContacts[unitKey],
-                              telegram: e.target.value,
-                            },
-                          },
-                        })
-                      }
-                      placeholder="@username"
-                    />
-                  </label>
-                </fieldset>
-              ))}
+                  </fieldset>
+                );
+              })}
 
               <button className="btn btn--primary" type="submit" disabled={saving}>
                 {saving ? 'Menyimpan...' : 'Simpan semua kontak'}
@@ -715,6 +783,15 @@ export default function AdminPage() {
 
           {tab === 'brands' && (
             <form className="admin-console__panel" onSubmit={handleSaveForm}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                  Total {siteConfig.brands.length} lini usaha aktif
+                </span>
+                <button type="button" className="btn btn--outline btn--sm" onClick={addBusinessUnit}>
+                  + Tambah Lini Usaha
+                </button>
+              </div>
+
               {siteConfig.brands.map((brand, bIdx) => (
                 <fieldset key={brand.id} className="admin-console__fieldset">
                   <legend>{brand.name}</legend>
@@ -726,6 +803,21 @@ export default function AdminPage() {
                         onChange={(e) => {
                           const brands = siteConfig.brands.map((b, i) =>
                             i === bIdx ? { ...b, name: e.target.value } : b,
+                          );
+                          setSiteConfig({ ...siteConfig, brands });
+                        }}
+                      />
+                    </label>
+                    <label>
+                      URL Path (contoh: /layanan-baru)
+                      <input
+                        value={brand.path}
+                        onChange={(e) => {
+                          const raw = e.target.value.startsWith('/')
+                            ? e.target.value
+                            : `/${e.target.value}`;
+                          const brands = siteConfig.brands.map((b, i) =>
+                            i === bIdx ? { ...b, path: raw } : b,
                           );
                           setSiteConfig({ ...siteConfig, brands });
                         }}
@@ -755,19 +847,69 @@ export default function AdminPage() {
                         }}
                       />
                     </label>
-                    <label>
-                      Headline Halaman
+                  </div>
+
+                  <label>
+                    Headline Halaman
+                    <input
+                      value={brand.title}
+                      onChange={(e) => {
+                        const brands = siteConfig.brands.map((b, i) =>
+                          i === bIdx ? { ...b, title: e.target.value } : b,
+                        );
+                        setSiteConfig({ ...siteConfig, brands });
+                      }}
+                    />
+                  </label>
+
+                  <label>
+                    Gambar Kartu &amp; Visual (URL atau Unggah)
+                    <div className="admin-console__inline-inputs">
                       <input
-                        value={brand.title}
+                        value={brand.imageUrl ?? ''}
                         onChange={(e) => {
                           const brands = siteConfig.brands.map((b, i) =>
-                            i === bIdx ? { ...b, title: e.target.value } : b,
+                            i === bIdx ? { ...b, imageUrl: e.target.value } : b,
                           );
                           setSiteConfig({ ...siteConfig, brands });
                         }}
+                        placeholder="Kosongkan untuk pakai visual bawaan"
                       />
-                    </label>
-                  </div>
+                      <label className="btn btn--outline btn--sm" style={{ width: 'fit-content' }}>
+                        {uploadingKey === `brand-${bIdx}` ? 'Mengunggah...' : 'Unggah Gambar'}
+                        <input
+                          type="file"
+                          accept="image/webp,image/png,image/jpeg,image/svg+xml"
+                          hidden
+                          disabled={uploadingKey === `brand-${bIdx}`}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) handleBrandCardImage(bIdx, file);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </label>
+
+                  {siteConfig.brands.length > 1 &&
+                    brand.id !== 'store' &&
+                    brand.id !== 'sikuota' &&
+                    brand.id !== 'works' && (
+                      <button
+                        type="button"
+                        className="btn btn--outline btn--sm"
+                        style={{ width: 'fit-content' }}
+                        onClick={() =>
+                          setSiteConfig({
+                            ...siteConfig,
+                            brands: siteConfig.brands.filter((_, i) => i !== bIdx),
+                          })
+                        }
+                      >
+                        Hapus lini usaha ini
+                      </button>
+                    )}
                   <label>
                     Deskripsi Usaha
                     <textarea

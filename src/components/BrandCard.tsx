@@ -10,13 +10,17 @@ interface BrandCardProps {
 export function BrandCard({ brand, index }: BrandCardProps) {
   const { siteConfig } = useContact();
   const { media } = siteConfig;
+  const variant =
+    brand.id === 'store' || brand.id === 'sikuota' || brand.id === 'works'
+      ? brand.id
+      : 'store';
 
   return (
     <Link
       to={brand.path}
-      className={`brand-card brand-card--${brand.id}`}
+      className={`brand-card brand-card--${variant}`}
       data-reveal="zoom-in"
-      data-reveal-delay={String(index + 1)}
+      data-reveal-delay={String((index % 3) + 1)}
     >
       <div className="brand-card__stage">
         <img
@@ -27,7 +31,14 @@ export function BrandCard({ brand, index }: BrandCardProps) {
           loading="lazy"
         />
 
-        {brand.id === 'store' && (
+        {brand.imageUrl ? (
+          <img
+            className="brand-card__stage-mascot"
+            src={brand.imageUrl}
+            alt={brand.name}
+            loading="lazy"
+          />
+        ) : brand.id === 'store' ? (
           <img
             className="brand-card__stage-mascot"
             src={media.storeImageUrl}
@@ -36,9 +47,7 @@ export function BrandCard({ brand, index }: BrandCardProps) {
             height={900}
             loading="lazy"
           />
-        )}
-
-        {brand.id === 'sikuota' && (
+        ) : brand.id === 'sikuota' ? (
           <>
             <img
               className="brand-card__stage-logo brand-card__stage-logo--light"
@@ -57,9 +66,7 @@ export function BrandCard({ brand, index }: BrandCardProps) {
               loading="lazy"
             />
           </>
-        )}
-
-        {brand.id === 'works' && (
+        ) : brand.id === 'works' ? (
           <div className="brand-card__stage-works" aria-hidden="true">
             <div className="brand-card__stage-works-top">
               <span>IRPOINT_WORKS.EXE</span>
@@ -70,6 +77,13 @@ export function BrandCard({ brand, index }: BrandCardProps) {
               <div>&gt; otomasi bisnis</div>
             </div>
           </div>
+        ) : (
+          <img
+            className="brand-card__stage-mascot"
+            src={media.mascotUrl}
+            alt=""
+            loading="lazy"
+          />
         )}
       </div>
 

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { brands, type BrandId } from '../data/brands';
+import { useContact } from '../context/ContactContext';
+import type { BrandId } from '../data/brands';
 import { BusinessWizard } from './BusinessWizard';
 
 export function SiteHeader() {
   const { pathname } = useLocation();
-  const activeBrand: BrandId | undefined = brands.find((b) => b.path === pathname)?.id;
+  const { siteConfig } = useContact();
+  const activeBrand: BrandId | undefined = siteConfig.brands.find((b) => b.path === pathname)?.id;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {

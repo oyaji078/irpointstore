@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
-import { brands } from '../data/brands';
+import { useContact } from '../context/ContactContext';
 
 export function SiteFooter() {
+  const { siteConfig } = useContact();
+
   return (
     <footer className="site-footer">
       <div className="shell site-footer__inner">
@@ -17,7 +19,7 @@ export function SiteFooter() {
         </small>
 
         <div className="site-footer__links">
-          {brands.map((brand) => (
+          {siteConfig.brands.map((brand) => (
             <Link key={brand.id} to={brand.path}>
               {brand.name}
             </Link>

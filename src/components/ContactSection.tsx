@@ -9,7 +9,8 @@ interface ContactSectionProps {
 
 export function ContactSection({ brandId, brandName }: ContactSectionProps) {
   const { siteConfig } = useContact();
-  const unitContact = brandId ? siteConfig.brandContacts[brandId] : siteConfig.contact;
+  const unitContact =
+    (brandId && siteConfig.brandContacts[brandId]) || siteConfig.contact;
   const hasUnitContact = Boolean(
     unitContact.whatsapp.trim() || unitContact.email.trim() || unitContact.telegram.trim(),
   );

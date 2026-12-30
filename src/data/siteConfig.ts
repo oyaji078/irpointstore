@@ -6,7 +6,7 @@ export interface ContactInfo {
   telegram: string;
 }
 
-export type BrandContacts = Record<BrandId, ContactInfo>;
+export type BrandContacts = Record<string, ContactInfo>;
 
 export interface HeroContent {
   eyebrow: string;

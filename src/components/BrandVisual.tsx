@@ -22,7 +22,16 @@ export function BrandVisual({ brand }: { brand: Brand }) {
         loading="lazy"
       />
 
-      {brand.id === 'store' && (
+      {brand.imageUrl ? (
+        <>
+          <img
+            className="brand-visual__store-mascot"
+            src={brand.imageUrl}
+            alt={brand.name}
+          />
+          <span className="brand-visual__store-badge">{brand.name}</span>
+        </>
+      ) : brand.id === 'store' ? (
         <>
           <img
             className="brand-visual__store-mascot"
@@ -33,9 +42,7 @@ export function BrandVisual({ brand }: { brand: Brand }) {
           />
           <span className="brand-visual__store-badge">{brand.name}</span>
         </>
-      )}
-
-      {brand.id === 'sikuota' && (
+      ) : brand.id === 'sikuota' ? (
         <>
           <img
             className="brand-visual__sikuota-logo"
@@ -52,9 +59,7 @@ export function BrandVisual({ brand }: { brand: Brand }) {
             height={700}
           />
         </>
-      )}
-
-      {brand.id === 'works' && (
+      ) : brand.id === 'works' ? (
         <>
           <div className="brand-visual__terminal">
             <div className="brand-visual__terminal-bar">
@@ -71,6 +76,15 @@ export function BrandVisual({ brand }: { brand: Brand }) {
             </div>
           </div>
           <div className="brand-visual__pixel-sun" aria-hidden="true" />
+        </>
+      ) : (
+        <>
+          <img
+            className="brand-visual__store-mascot"
+            src={media.mascotUrl}
+            alt={brand.name}
+          />
+          <span className="brand-visual__store-badge">{brand.name}</span>
         </>
       )}
     </div>
