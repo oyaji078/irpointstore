@@ -66,6 +66,39 @@
   cursor: pointer;
 }
 
+.floating-contact__units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.floating-contact__unit {
+  padding: 0.32rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+
+  &:hover {
+    background: #e2e8f0;
+  }
+
+  &--active {
+    background: #0c342c;
+    border-color: #0c342c;
+    color: #ffffff;
+
+    &:hover {
+      background: #0c342c;
+    }
+  }
+}
+
 .floating-contact__list {
   display: flex;
   flex-direction: column;

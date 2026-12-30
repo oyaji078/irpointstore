@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useContact } from '../context/ContactContext';
 
@@ -36,18 +36,31 @@ export function FloatingContact() {
   const { siteConfig, resolveContact } = useContact();
   const [open, setOpen] = useState(false);
 
-  if (pathname.startsWith('/admin')) {
-    return null;
-  }
-
   const activeBrand = siteConfig.brands.find(
     (b) => b.path === pathname || pathname === `/${b.id}`
   );
-  const contact = resolveContact(activeBrand?.id);
+  const isKnownPublicRoute =
+    pathname === '/' ||
+    pathname === '/peta-situs' ||
+    pathname === '/sitemap' ||
+    Boolean(activeBrand);
+
+  const [selectedUnit, setSelectedUnit] = useState<string>(activeBrand?.id ?? 'main');
+
+  useEffect(() => {
+    setSelectedUnit(activeBrand?.id ?? 'main');
+  }, [activeBrand?.id, pathname]);
+
+  if (!isKnownPublicRoute) {
+    return null;
+  }
+
+  const effectiveUnit =
+    siteConfig.contactMode === 'shared' ? 'main' : selectedUnit;
+  const contact = resolveContact(effectiveUnit === 'main' ? undefined : effectiveUnit);
+  const selectedBrand = siteConfig.brands.find((b) => b.id === effectiveUnit);
   const unitLabel =
-    siteConfig.contactMode === 'shared'
-      ? 'IRPoint Hub'
-      : activeBrand?.name || 'IRPoint Hub';
+    effectiveUnit === 'main' ? 'IRPoint Hub' : (selectedBrand?.name ?? 'IRPoint Hub');
 
   return (
     <div className="floating-contact" data-open={open ? 'true' : 'false'}>
@@ -71,6 +84,40 @@ export function FloatingContact() {
               ×
             </button>
           </div>
+
+          {siteConfig.contactMode === 'per-unit' && (
+            <div className="floating-contact__units" role="tablist" aria-label="Pilih lini usaha">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectiveUnit === 'main'}
+                className={
+                  effectiveUnit === 'main'
+                    ? 'floating-contact__unit floating-contact__unit--active'
+                    : 'floating-contact__unit'
+                }
+                onClick={() => setSelectedUnit('main')}
+              >
+                Utama
+              </button>
+              {siteConfig.brands.map((brand) => (
+                <button
+                  key={brand.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={effectiveUnit === brand.id}
+                  className={
+                    effectiveUnit === brand.id
+                      ? 'floating-contact__unit floating-contact__unit--active'
+                      : 'floating-contact__unit'
+                  }
+                  onClick={() => setSelectedUnit(brand.id)}
+                >
+                  {brand.name}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="floating-contact__list">
             {contact.whatsapp && (

@@ -45,11 +45,7 @@ export function SiteHeader() {
           <BusinessWizard active={activeBrand} />
         </div>
 
-        <div className="site-header__actions">
-          <a className="btn btn--primary btn--sm" href="#kontak">
-            Hubungi Kami
-          </a>
-        </div>
+        <div className="site-header__actions" aria-hidden="true" />
       </div>
 
       <div className="site-header__mobile-bar">
