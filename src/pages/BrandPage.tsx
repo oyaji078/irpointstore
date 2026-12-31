@@ -33,9 +33,9 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
   const dioramaTheme = resolveDioramaTheme(brand, brandIndex >= 0 ? brandIndex : 0);
   const birdsForTheme =
     dioramaTheme === 'brazil'
-      ? ([1, 2, 4] as const)
+      ? ([1, 2] as const)
       : dioramaTheme === 'yunani'
-        ? ([2, 3, 4] as const)
+        ? ([2, 3] as const)
         : ([1, 3] as const);
   const showClouds = dioramaTheme === 'brazil';
 
@@ -139,34 +139,6 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
                   alt=""
                 />
               </picture>
-              {brand.id !== 'store' && (
-                <picture
-                  className="papercut-diorama__layer papercut-diorama__layer--bridge"
-                  style={{ zIndex: 6 }}
-                >
-                  <source
-                    media="(max-width: 768px)"
-                    srcSet="/assets/papercut/mobile/05_jembatan_lengkung_putih.webp"
-                  />
-                  <img
-                    src="/assets/papercut/desktop/05_jembatan_lengkung_putih.webp"
-                    alt=""
-                  />
-                </picture>
-              )}
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--trees"
-                style={{ zIndex: 7 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/06_pohon_daun_merah.webp"
-                />
-                <img
-                  src="/assets/papercut/desktop/06_pohon_daun_merah.webp"
-                  alt=""
-                />
-              </picture>
               <picture
                 className="papercut-diorama__layer papercut-diorama__layer--mist"
                 style={{ zIndex: 8 }}
@@ -197,12 +169,6 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
                 alt=""
                 decoding="async"
               />
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--monstera-right"
-                src="/assets/papercut/themes/brazil/12_buket_monstera_heliconia_satuan.png"
-                alt=""
-                decoding="async"
-              />
               <picture
                 className="papercut-diorama__layer papercut-diorama__layer--mist"
                 style={{ zIndex: 8 }}
@@ -228,18 +194,6 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
                 decoding="async"
               />
               <img
-                className="papercut-diorama__prop papercut-diorama__prop--obelisk"
-                src="/assets/papercut/themes/mesir/11_obelisk_mesir_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--sphinx"
-                src="/assets/papercut/themes/mesir/10_patung_sphinx_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <img
                 className="papercut-diorama__strip-bottom"
                 src="/assets/papercut/themes/mesir/12_bukit_pasir_gurun_16x9.png"
                 alt=""
@@ -253,24 +207,6 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
               <img
                 className="papercut-diorama__prop papercut-diorama__prop--parthenon"
                 src="/assets/papercut/themes/yunani/08_kuil_parthenon_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--santorini"
-                src="/assets/papercut/themes/yunani/09_kubah_santorini_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--pillar-left"
-                src="/assets/papercut/themes/yunani/10_pilar_doria_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--pillar-right"
-                src="/assets/papercut/themes/yunani/10_pilar_doria_satuan.png"
                 alt=""
                 decoding="async"
               />
@@ -313,21 +249,6 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
       <PaperWave fillFront="var(--surface-paper)" />
 
       <section id="layanan" className="brand-services shell" data-reveal="fade">
-        <img
-          className="brand-section-ornament brand-section-ornament--right"
-          src={
-            dioramaTheme === 'brazil'
-              ? '/assets/papercut/themes/brazil/12_buket_monstera_heliconia_satuan.png'
-              : dioramaTheme === 'mesir'
-                ? '/assets/papercut/themes/mesir/11_obelisk_mesir_satuan.png'
-                : dioramaTheme === 'yunani'
-                  ? '/assets/papercut/themes/yunani/10_pilar_doria_satuan.png'
-                  : '/assets/papercut/desktop/06_pohon_daun_merah.webp'
-          }
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-        />
         <p className="eyebrow">LAYANAN / {brand.name.toUpperCase()}</p>
         <h2 data-reveal="mask">Apa yang bisa kami bantu?</h2>
 
@@ -355,21 +276,6 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
 
       {showcaseItems.length > 0 && (
         <section id="katalog" className="brand-showcase shell" data-reveal="fade">
-          <img
-            className="brand-section-ornament brand-section-ornament--left"
-            src={
-              dioramaTheme === 'brazil'
-                ? '/assets/papercut/themes/brazil/11_gunung_sugarloaf_satuan.png'
-                : dioramaTheme === 'mesir'
-                  ? '/assets/papercut/themes/mesir/09_piramida_giza_satuan.png'
-                  : dioramaTheme === 'yunani'
-                    ? '/assets/papercut/themes/yunani/09_kubah_santorini_satuan.png'
-                    : '/assets/papercut/desktop/04b_pegunungan_biru_kabut.webp'
-            }
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-          />
           <div className="brand-showcase__head">
             <div>
               <p className="eyebrow">
