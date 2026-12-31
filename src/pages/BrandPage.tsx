@@ -1,15 +1,22 @@
-import { getBrandById, type BrandId } from '../data/brands';
+import {
+  getBrandById,
+  resolveDioramaTheme,
+  type BrandId,
+} from '../data/brands';
 import { useContact } from '../context/ContactContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useReveal } from '../hooks/useReveal';
-import { BrandVisual } from '../components/BrandVisual';
 import { ContactSection } from '../components/ContactSection';
 import { PaperWave } from '../components/PaperWave';
 
+const BIRDS = [1, 2, 3, 4] as const;
+
 export function BrandPage({ brandId }: { brandId: BrandId }) {
   const { siteConfig } = useContact();
+  const brandIndex = siteConfig.brands.findIndex((b) => b.id === brandId);
   const brand =
-    siteConfig.brands.find((b) => b.id === brandId) ?? siteConfig.brands[0];
+    (brandIndex >= 0 ? siteConfig.brands[brandIndex] : undefined) ??
+    siteConfig.brands[0];
 
   useDocumentMeta({
     title: `${brand.name} — IRPoint Store`,
@@ -23,6 +30,16 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
     brand.id === 'store' || brand.id === 'sikuota' || brand.id === 'works'
       ? brand.id
       : 'store';
+  const dioramaTheme = resolveDioramaTheme(brand, brandIndex >= 0 ? brandIndex : 0);
+
+  const heroMascot =
+    brand.imageUrl ||
+    (brand.id === 'sikuota'
+      ? siteConfig.media.sikuotaMascotUrl
+      : brand.id === 'store'
+        ? siteConfig.media.storeImageUrl
+        : siteConfig.media.mascotUrl);
+
   const defaultBrand = getBrandById(brand.id);
   const showcaseTitle =
     brand.showcaseTitle ??
@@ -39,29 +56,228 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
 
   return (
     <main className="brand-page" data-brand={themeVariant}>
-      <section className="brand-hero papercut-band">
-        <div className="papercut-band__bg" aria-hidden="true">
-          <picture className="papercut-band__mountains">
+      <section className="papercut-diorama">
+        <div className="papercut-diorama__stage" aria-hidden="true">
+          <picture
+            className="papercut-diorama__layer papercut-diorama__layer--sun"
+            style={{ zIndex: 1 }}
+          >
             <source
               media="(max-width: 768px)"
-              srcSet="/assets/papercut/mobile/04_pegunungan_putih_pagoda.webp"
+              srcSet="/assets/papercut/mobile/01_matahari_merah.webp"
             />
             <img
-              src="/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp"
+              src="/assets/papercut/desktop/01_matahari_merah.webp"
               alt=""
-              loading="lazy"
+              fetchPriority="high"
             />
           </picture>
+
+          <picture
+            className="papercut-diorama__layer papercut-diorama__layer--clouds"
+            style={{ zIndex: 3 }}
+          >
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/02_awan_langit.webp"
+            />
+            <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
+          </picture>
+
+          <picture
+            className="papercut-diorama__layer papercut-diorama__layer--clouds-b"
+            style={{ zIndex: 3 }}
+          >
+            <source
+              media="(max-width: 768px)"
+              srcSet="/assets/papercut/mobile/02_awan_langit.webp"
+            />
+            <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
+          </picture>
+
+          {BIRDS.map((num) => (
+            <img
+              key={num}
+              className={`papercut-diorama__bird papercut-diorama__bird--${num}`}
+              src={`/assets/papercut/birds/bird-${num}.webp`}
+              alt=""
+              decoding="async"
+            />
+          ))}
+
+          {dioramaTheme === 'jepang' && (
+            <>
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--mountains"
+                style={{ zIndex: 5 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/04_pegunungan_putih_pagoda.webp"
+                />
+                <img
+                  src="/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp"
+                  alt=""
+                />
+              </picture>
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--bridge"
+                style={{ zIndex: 6 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/05_jembatan_lengkung_putih.webp"
+                />
+                <img
+                  src="/assets/papercut/desktop/05_jembatan_lengkung_putih.webp"
+                  alt=""
+                />
+              </picture>
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--trees"
+                style={{ zIndex: 7 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/06_pohon_daun_merah.webp"
+                />
+                <img
+                  src="/assets/papercut/desktop/06_pohon_daun_merah.webp"
+                  alt=""
+                />
+              </picture>
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--mist"
+                style={{ zIndex: 8 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
+                />
+                <img
+                  src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
+                  alt=""
+                />
+              </picture>
+            </>
+          )}
+
+          {dioramaTheme === 'brazil' && (
+            <>
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--sugarloaf"
+                src="/assets/papercut/themes/brazil/11_gunung_sugarloaf_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--monstera-left"
+                src="/assets/papercut/themes/brazil/12_buket_monstera_heliconia_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--monstera-right"
+                src="/assets/papercut/themes/brazil/12_buket_monstera_heliconia_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--mist"
+                style={{ zIndex: 8 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
+                />
+                <img
+                  src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
+                  alt=""
+                />
+              </picture>
+            </>
+          )}
+
+          {dioramaTheme === 'mesir' && (
+            <>
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--pyramid"
+                src="/assets/papercut/themes/mesir/09_piramida_giza_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--obelisk"
+                src="/assets/papercut/themes/mesir/11_obelisk_mesir_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--sphinx"
+                src="/assets/papercut/themes/mesir/10_patung_sphinx_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__strip-bottom"
+                src="/assets/papercut/themes/mesir/12_bukit_pasir_gurun_16x9.png"
+                alt=""
+                decoding="async"
+              />
+            </>
+          )}
+
+          {dioramaTheme === 'yunani' && (
+            <>
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--parthenon"
+                src="/assets/papercut/themes/yunani/08_kuil_parthenon_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--santorini"
+                src="/assets/papercut/themes/yunani/09_kubah_santorini_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--pillar-left"
+                src="/assets/papercut/themes/yunani/10_pilar_doria_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__prop papercut-diorama__prop--pillar-right"
+                src="/assets/papercut/themes/yunani/10_pilar_doria_satuan.png"
+                alt=""
+                decoding="async"
+              />
+              <img
+                className="papercut-diorama__strip-bottom"
+                src="/assets/papercut/themes/yunani/11_ombak_laut_aegea_16x9.png"
+                alt=""
+                decoding="async"
+              />
+            </>
+          )}
+
+          <img
+            className="papercut-diorama__mascot"
+            src={heroMascot}
+            alt={brand.name}
+            width={600}
+            height={900}
+            fetchPriority="high"
+          />
         </div>
 
-        <div className="shell papercut-band__content brand-hero__grid">
-          <div data-reveal="slide-left">
+        <div className="papercut-diorama__content">
+          <div className="home-hero-typo">
             <p className="eyebrow">{brand.role}</p>
-            <h1 className="brand-hero__title" data-reveal="mask">
-              {brand.title}
-            </h1>
-            <p className="brand-hero__lead">{brand.intro}</p>
-            <div className="brand-hero__actions">
+            <h1>{brand.title}</h1>
+            <p className="home-hero-typo__lead">{brand.intro}</p>
+            <div className="home-hero-typo__actions">
               <a href="#kontak" className="btn btn--brand">
                 Hubungi {brand.name} ↗
               </a>
@@ -70,12 +286,10 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
               </a>
             </div>
           </div>
-
-          <div data-reveal="zoom-in" data-reveal-delay="1">
-            <BrandVisual brand={brand} />
-          </div>
         </div>
       </section>
+
+      <PaperWave fillFront="var(--surface-paper)" />
 
       <section id="layanan" className="brand-services shell" data-reveal="fade">
         <p className="eyebrow">LAYANAN / {brand.name.toUpperCase()}</p>

@@ -1,4 +1,5 @@
 export type BrandId = string;
+export type DioramaTheme = 'jepang' | 'brazil' | 'mesir' | 'yunani';
 
 export interface BrandService {
   title: string;
@@ -25,6 +26,7 @@ export interface Brand {
   title: string;
   intro: string;
   themeColor: string;
+  dioramaTheme?: DioramaTheme;
   imageUrl?: string;
   services: BrandService[];
   showcaseTitle?: string;
@@ -37,6 +39,7 @@ export const brands: Brand[] = [
     id: 'store',
     name: 'IRPoint Store',
     path: '/store',
+    dioramaTheme: 'jepang',
     category: 'Hardware & Perangkat',
     role: 'Induk usaha · Laptop & perangkat kerja',
     title: 'Perangkat tepat untuk langkah yang lebih besar.',
@@ -97,6 +100,7 @@ export const brands: Brand[] = [
     id: 'sikuota',
     name: 'Sikuota',
     path: '/sikuota',
+    dioramaTheme: 'brazil',
     category: 'Layanan Digital',
     role: 'Part of IRPoint Store · Kuota & QRIS',
     title: 'Kebutuhan digital, selesai dalam beberapa langkah.',
@@ -157,6 +161,7 @@ export const brands: Brand[] = [
     id: 'works',
     name: 'IRPoint Works',
     path: '/works',
+    dioramaTheme: 'mesir',
     category: 'Studio Teknologi',
     role: 'Part of IRPoint Store · Web & otomasi',
     title: 'Ide yang baik layak dibuat menjadi nyata.',
@@ -218,4 +223,14 @@ export const brands: Brand[] = [
 
 export function getBrandById(id: BrandId): Brand {
   return brands.find((b) => b.id === id) ?? brands[0];
+}
+
+const THEME_ROTATION: DioramaTheme[] = ['jepang', 'brazil', 'mesir', 'yunani'];
+
+export function resolveDioramaTheme(brand: Brand, index = 0): DioramaTheme {
+  if (brand.dioramaTheme) return brand.dioramaTheme;
+  if (brand.id === 'store') return 'jepang';
+  if (brand.id === 'sikuota') return 'brazil';
+  if (brand.id === 'works') return 'mesir';
+  return THEME_ROTATION[index % THEME_ROTATION.length];
 }

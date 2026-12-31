@@ -1028,6 +1028,32 @@ export default function AdminPage() {
                             />
                           </label>
                           <label>
+                            Tema Diorama Hero
+                            <select
+                              value={brand.dioramaTheme ?? ''}
+                              onChange={(e) => {
+                                const val = e.target.value as
+                                  | ''
+                                  | 'jepang'
+                                  | 'brazil'
+                                  | 'mesir'
+                                  | 'yunani';
+                                const brands = siteConfig.brands.map((b, i) =>
+                                  i === bIdx
+                                    ? { ...b, dioramaTheme: val || undefined }
+                                    : b,
+                                );
+                                setSiteConfig({ ...siteConfig, brands });
+                              }}
+                            >
+                              <option value="">Otomatis sesuai urutan usaha</option>
+                              <option value="jepang">Jepang (Pagoda &amp; Pohon Merah)</option>
+                              <option value="brazil">Brazil (Sugarloaf &amp; Monstera)</option>
+                              <option value="mesir">Mesir (Piramida, Sphinx &amp; Gurun)</option>
+                              <option value="yunani">Yunani (Parthenon, Santorini &amp; Ombak)</option>
+                            </select>
+                          </label>
+                          <label>
                             Peran / Subjudul
                             <input
                               value={brand.role}
