@@ -313,6 +313,21 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
       <PaperWave fillFront="var(--surface-paper)" />
 
       <section id="layanan" className="brand-services shell" data-reveal="fade">
+        <img
+          className="brand-section-ornament brand-section-ornament--right"
+          src={
+            dioramaTheme === 'brazil'
+              ? '/assets/papercut/themes/brazil/12_buket_monstera_heliconia_satuan.png'
+              : dioramaTheme === 'mesir'
+                ? '/assets/papercut/themes/mesir/11_obelisk_mesir_satuan.png'
+                : dioramaTheme === 'yunani'
+                  ? '/assets/papercut/themes/yunani/10_pilar_doria_satuan.png'
+                  : '/assets/papercut/desktop/06_pohon_daun_merah.webp'
+          }
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+        />
         <p className="eyebrow">LAYANAN / {brand.name.toUpperCase()}</p>
         <h2 data-reveal="mask">Apa yang bisa kami bantu?</h2>
 
@@ -340,6 +355,21 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
 
       {showcaseItems.length > 0 && (
         <section id="katalog" className="brand-showcase shell" data-reveal="fade">
+          <img
+            className="brand-section-ornament brand-section-ornament--left"
+            src={
+              dioramaTheme === 'brazil'
+                ? '/assets/papercut/themes/brazil/11_gunung_sugarloaf_satuan.png'
+                : dioramaTheme === 'mesir'
+                  ? '/assets/papercut/themes/mesir/09_piramida_giza_satuan.png'
+                  : dioramaTheme === 'yunani'
+                    ? '/assets/papercut/themes/yunani/09_kubah_santorini_satuan.png'
+                    : '/assets/papercut/desktop/04b_pegunungan_biru_kabut.webp'
+            }
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+          />
           <div className="brand-showcase__head">
             <div>
               <p className="eyebrow">
@@ -436,7 +466,11 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
         fillFront="var(--brand-layer, var(--surface-layer))"
       />
 
-      <ContactSection brandId={brand.id} brandName={brand.name} />
+      <ContactSection
+        brandId={brand.id}
+        brandName={brand.name}
+        dioramaTheme={dioramaTheme}
+      />
     </main>
   );
 }

@@ -224,79 +224,79 @@
     filter: drop-shadow(0 12px 18px rgba(17, 33, 29, 0.22));
     animation: diorama-enter-fade 0.75s ease-out both;
 
-    // Brazil (Sikuota)
+    // Brazil (Sikuota) — Sugarloaf large signature silhouette
     &--sugarloaf {
       z-index: 4;
-      bottom: 8%;
+      bottom: 6%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(56vw, 680px);
+      width: min(66vw, 800px);
     }
 
     &--monstera-left {
       z-index: 7;
       bottom: -2%;
       left: -2%;
-      width: min(26vw, 340px);
+      width: min(28vw, 360px);
     }
 
     &--monstera-right {
       z-index: 7;
       bottom: -2%;
       right: -2%;
-      width: min(26vw, 340px);
+      width: min(28vw, 360px);
       transform: scaleX(-1);
     }
 
-    // Mesir (IRPoint Works)
+    // Mesir (IRPoint Works) — Monumental Great Pyramid landmark
     &--pyramid {
       z-index: 6;
-      bottom: 16%;
-      right: 6%;
-      width: min(44vw, 560px);
+      bottom: 10%;
+      right: 1%;
+      width: min(56vw, 720px);
     }
 
     &--obelisk {
       z-index: 6;
-      bottom: 16%;
-      left: 7%;
-      width: min(14vw, 175px);
+      bottom: 14%;
+      left: 6%;
+      width: min(16vw, 200px);
     }
 
     &--sphinx {
       z-index: 8;
-      bottom: 6%;
-      left: 16%;
-      width: min(24vw, 300px);
+      bottom: 4%;
+      left: 15%;
+      width: min(28vw, 350px);
     }
 
-    // Yunani (4th unit / IRPoint APP) — buildings clearly above Aegean waves
+    // Yunani (4th unit / IRPoint APP) — Grand Parthenon & Santorini above Aegean waves
     &--parthenon {
       z-index: 6;
-      bottom: 19%;
-      left: 8%;
-      width: min(36vw, 440px);
+      bottom: 17%;
+      left: 5%;
+      width: min(44vw, 540px);
     }
 
     &--santorini {
       z-index: 7;
-      bottom: 17%;
-      right: 8%;
-      width: min(34vw, 420px);
+      bottom: 15%;
+      right: 6%;
+      width: min(40vw, 490px);
     }
 
     &--pillar-left {
       z-index: 8;
       bottom: 0;
-      left: 1%;
-      width: min(13vw, 165px);
+      left: 0;
+      width: min(15vw, 185px);
     }
 
     &--pillar-right {
       z-index: 8;
       bottom: 0;
-      right: 1%;
-      width: min(13vw, 165px);
+      right: 0;
+      width: min(15vw, 185px);
       transform: scaleX(-1);
     }
 

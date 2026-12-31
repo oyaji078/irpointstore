@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { useContact } from '../context/ContactContext';
-import type { BrandId } from '../data/brands';
+import type { BrandId, DioramaTheme } from '../data/brands';
 
 interface ContactSectionProps {
   brandId?: BrandId;
   brandName?: string;
+  dioramaTheme?: DioramaTheme;
 }
 
-export function ContactSection({ brandId, brandName }: ContactSectionProps) {
+export function ContactSection({ brandId, brandName, dioramaTheme }: ContactSectionProps) {
   const { resolveContact } = useContact();
   const contact = resolveContact(brandId);
 
@@ -44,13 +45,31 @@ export function ContactSection({ brandId, brandName }: ContactSectionProps) {
 
   return (
     <section id="kontak" className="contact-section" data-reveal>
-      <picture className="contact-section__paper-bg" aria-hidden="true">
-        <source
-          media="(max-width: 768px)"
-          srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
+      {dioramaTheme === 'mesir' ? (
+        <img
+          className="contact-section__paper-bg"
+          src="/assets/papercut/themes/mesir/12_bukit_pasir_gurun_16x9.png"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
         />
-        <img src="/assets/papercut/desktop/07_kabut_depan_bawah.webp" alt="" loading="lazy" />
-      </picture>
+      ) : dioramaTheme === 'yunani' ? (
+        <img
+          className="contact-section__paper-bg"
+          src="/assets/papercut/themes/yunani/11_ombak_laut_aegea_16x9.png"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+        />
+      ) : (
+        <picture className="contact-section__paper-bg" aria-hidden="true">
+          <source
+            media="(max-width: 768px)"
+            srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
+          />
+          <img src="/assets/papercut/desktop/07_kabut_depan_bawah.webp" alt="" loading="lazy" />
+        </picture>
+      )}
       <div className="shell contact-section__inner">
         <div className="contact-section__info" data-reveal="slide-left">
           <p className="eyebrow">

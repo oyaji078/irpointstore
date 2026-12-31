@@ -194,6 +194,8 @@
 }
 
 .brand-services {
+  position: relative;
+  overflow: hidden;
   padding-block: 72px 92px;
   border-top: 1px solid var(--border-paper);
 
@@ -272,7 +274,35 @@
   }
 }
 
+.brand-section-ornament {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.16;
+  max-height: 220px;
+  width: auto;
+  z-index: 0;
+  filter: drop-shadow(0 8px 14px rgba(17, 33, 29, 0.14));
+
+  &--right {
+    top: 20px;
+    right: -12px;
+  }
+
+  &--left {
+    bottom: 16px;
+    left: -18px;
+  }
+
+  @include mq($bp-mobile) {
+    max-height: 130px;
+    opacity: 0.13;
+  }
+}
+
 .brand-showcase {
+  position: relative;
+  overflow: hidden;
   padding-block: 68px 88px;
   border-top: 1px solid var(--border-paper);
 
