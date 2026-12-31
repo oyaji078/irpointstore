@@ -302,48 +302,49 @@
 
     @include mq($bp-mobile) {
       &--sugarloaf {
-        bottom: 24%;
-        width: 90vw;
+        bottom: 28%;
+        width: 96vw;
       }
 
       &--monstera-left,
       &--monstera-right {
-        width: 46vw;
-        bottom: 2%;
+        width: 48vw;
+        bottom: 18%;
       }
 
       &--pyramid {
-        bottom: 25%;
-        right: -6%;
-        width: 78vw;
+        bottom: 28%;
+        right: -8%;
+        width: 88vw;
       }
 
       &--obelisk {
-        bottom: 26%;
-        left: 4%;
-        width: 22vw;
+        bottom: 28%;
+        left: 3%;
+        width: 24vw;
       }
 
       &--sphinx {
-        bottom: 12%;
-        left: 10%;
+        bottom: 21%;
+        left: 8%;
         width: 46vw;
       }
 
       &--parthenon {
-        bottom: 25%;
-        left: -4%;
-        width: 66vw;
+        bottom: 29%;
+        left: -6%;
+        width: 70vw;
       }
 
       &--santorini {
-        bottom: 23%;
-        right: -4%;
-        width: 62vw;
+        bottom: 27%;
+        right: -6%;
+        width: 66vw;
       }
 
       &--pillar-left,
       &--pillar-right {
+        bottom: 14%;
         width: 22vw;
       }
     }

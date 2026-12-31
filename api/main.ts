@@ -738,11 +738,22 @@ async function bootstrap() {
         },
       }),
     );
-    server.use(express.static(distDir, { maxAge: '1h', dotfiles: 'deny' }));
+    server.use(
+      express.static(distDir, {
+        maxAge: '1h',
+        dotfiles: 'deny',
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      }),
+    );
     server.use((req: Request, res: Response, next: NextFunction) => {
       if (req.method !== 'GET' || req.path.startsWith('/api')) {
         return next();
       }
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       return res.sendFile(join(distDir, 'index.html'));
     });
   }
