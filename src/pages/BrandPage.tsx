@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import {
   getBrandById,
-  resolveDioramaTheme,
+  getUnitAssets,
+  resolveUnitKey,
   type BrandId,
 } from '../data/brands';
 import { useContact } from '../context/ContactContext';
@@ -9,14 +11,16 @@ import { useReveal } from '../hooks/useReveal';
 import { ContactSection } from '../components/ContactSection';
 import { PaperWave } from '../components/PaperWave';
 
-const BIRDS = [1, 2, 3, 4] as const;
-
 export function BrandPage({ brandId }: { brandId: BrandId }) {
   const { siteConfig } = useContact();
   const brandIndex = siteConfig.brands.findIndex((b) => b.id === brandId);
   const brand =
     (brandIndex >= 0 ? siteConfig.brands[brandIndex] : undefined) ??
     siteConfig.brands[0];
+
+  const unitKey = resolveUnitKey(brand, brandIndex >= 0 ? brandIndex : 0);
+  const unitAssets = getUnitAssets(unitKey);
+  const defaultBrand = getBrandById(unitKey);
 
   useDocumentMeta({
     title: `${brand.name} — IRPoint Store`,
@@ -26,28 +30,7 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
   });
   useReveal();
 
-  const themeVariant =
-    brand.id === 'store' || brand.id === 'sikuota' || brand.id === 'works'
-      ? brand.id
-      : 'store';
-  const dioramaTheme = resolveDioramaTheme(brand, brandIndex >= 0 ? brandIndex : 0);
-  const birdsForTheme =
-    dioramaTheme === 'brazil'
-      ? ([1, 2] as const)
-      : dioramaTheme === 'yunani'
-        ? ([2, 3] as const)
-        : ([1, 3] as const);
-  const showClouds = dioramaTheme === 'brazil';
-
-  const heroMascot =
-    brand.imageUrl ||
-    (brand.id === 'sikuota'
-      ? siteConfig.media.sikuotaMascotUrl
-      : brand.id === 'store'
-        ? siteConfig.media.storeImageUrl
-        : siteConfig.media.mascotUrl);
-
-  const defaultBrand = getBrandById(brand.id);
+  const heroMascot = brand.imageUrl || unitAssets.mascot;
   const showcaseTitle =
     brand.showcaseTitle ??
     defaultBrand.showcaseTitle ??
@@ -60,178 +43,76 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
     brand.showcaseItems !== undefined
       ? brand.showcaseItems
       : (defaultBrand.showcaseItems ?? []);
+  const unitFaqs =
+    brand.faqs && brand.faqs.length > 0
+      ? brand.faqs
+      : (defaultBrand.faqs ?? []);
+
+  useEffect(() => {
+    const id = 'brand-faq-jsonld';
+    const existing = document.getElementById(id);
+    if (existing) existing.remove();
+    if (unitFaqs.length === 0) return;
+
+    const script = document.createElement('script');
+    script.id = id;
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: unitFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    });
+    document.head.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [unitFaqs]);
 
   return (
-    <main className="brand-page" data-brand={themeVariant}>
-      <section className={`papercut-diorama papercut-diorama--${dioramaTheme}`}>
+    <main className="brand-page" data-brand={unitKey}>
+      <section className={`papercut-diorama papercut-diorama--unit papercut-diorama--unit-${unitKey}`}>
         <div className="papercut-diorama__stage" aria-hidden="true">
           <picture
-            className="papercut-diorama__layer papercut-diorama__layer--sun"
+            className="papercut-diorama__layer papercut-diorama__layer--unit-bg"
             style={{ zIndex: 1 }}
+          >
+            <source media="(max-width: 768px)" srcSet={unitAssets.bgMobile} />
+            <img src={unitAssets.bgDesktop} alt="" fetchPriority="high" />
+          </picture>
+
+          <img
+            className="papercut-diorama__unit-prop papercut-diorama__unit-prop--left"
+            src={unitAssets.props[0]}
+            alt=""
+            decoding="async"
+          />
+          <img
+            className="papercut-diorama__unit-prop papercut-diorama__unit-prop--right"
+            src={unitAssets.props[1]}
+            alt=""
+            decoding="async"
+          />
+
+          <picture
+            className="papercut-diorama__layer papercut-diorama__layer--mist"
+            style={{ zIndex: 8 }}
           >
             <source
               media="(max-width: 768px)"
-              srcSet="/assets/papercut/mobile/01_matahari_merah.webp"
+              srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
             />
             <img
-              src="/assets/papercut/desktop/01_matahari_merah.webp"
+              src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
               alt=""
-              fetchPriority="high"
             />
           </picture>
-
-          {showClouds && (
-            <>
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--clouds"
-                style={{ zIndex: 3 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/02_awan_langit.webp"
-                />
-                <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
-              </picture>
-
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--clouds-b"
-                style={{ zIndex: 3 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/02_awan_langit.webp"
-                />
-                <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
-              </picture>
-            </>
-          )}
-
-          {birdsForTheme.map((num) => (
-            <img
-              key={num}
-              className={`papercut-diorama__bird papercut-diorama__bird--${num}`}
-              src={`/assets/papercut/birds/bird-${num}.webp`}
-              alt=""
-              decoding="async"
-            />
-          ))}
-
-          {dioramaTheme === 'jepang' && (
-            <>
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--mountains"
-                style={{ zIndex: 5 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet={
-                    brand.id === 'store'
-                      ? '/assets/papercut/mobile/04b_pegunungan_biru_kabut.webp'
-                      : '/assets/papercut/mobile/04_pegunungan_putih_pagoda.webp'
-                  }
-                />
-                <img
-                  src={
-                    brand.id === 'store'
-                      ? '/assets/papercut/desktop/04b_pegunungan_biru_kabut.webp'
-                      : '/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp'
-                  }
-                  alt=""
-                />
-              </picture>
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--mist"
-                style={{ zIndex: 8 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
-                />
-                <img
-                  src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
-                  alt=""
-                />
-              </picture>
-            </>
-          )}
-
-          {dioramaTheme === 'brazil' && (
-            <>
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--sugarloaf"
-                src="/assets/papercut/themes/brazil/11_gunung_sugarloaf_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--monstera-left"
-                src="/assets/papercut/themes/brazil/12_buket_monstera_heliconia_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--mist"
-                style={{ zIndex: 8 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
-                />
-                <img
-                  src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
-                  alt=""
-                />
-              </picture>
-            </>
-          )}
-
-          {dioramaTheme === 'mesir' && (
-            <>
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--pyramid"
-                src="/assets/papercut/themes/mesir/09_piramida_giza_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--mist"
-                style={{ zIndex: 8 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
-                />
-                <img
-                  src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
-                  alt=""
-                />
-              </picture>
-            </>
-          )}
-
-          {dioramaTheme === 'yunani' && (
-            <>
-              <img
-                className="papercut-diorama__prop papercut-diorama__prop--parthenon"
-                src="/assets/papercut/themes/yunani/08_kuil_parthenon_satuan.png"
-                alt=""
-                decoding="async"
-              />
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--mist"
-                style={{ zIndex: 8 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
-                />
-                <img
-                  src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
-                  alt=""
-                />
-              </picture>
-            </>
-          )}
 
           <img
             className="papercut-diorama__mascot"
@@ -263,8 +144,21 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
       <PaperWave fillFront="var(--surface-paper)" />
 
       <section id="layanan" className="brand-services shell" data-reveal="fade">
-        <p className="eyebrow">LAYANAN / {brand.name.toUpperCase()}</p>
-        <h2 data-reveal="mask">Apa yang bisa kami bantu?</h2>
+        <div className="brand-services__header">
+          <img
+            className="brand-services__emblem"
+            src={unitAssets.emblem}
+            alt=""
+            width={56}
+            height={56}
+            aria-hidden="true"
+            loading="lazy"
+          />
+          <div>
+            <p className="eyebrow">LAYANAN / {brand.name.toUpperCase()}</p>
+            <h2 data-reveal="mask">Apa yang bisa kami bantu?</h2>
+          </div>
+        </div>
 
         <div
           className={
@@ -273,18 +167,36 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
               : 'brand-services__grid'
           }
         >
-          {brand.services.map((service, index) => (
-            <article
-              key={service.title}
-              className="brand-services__card"
-              data-reveal="flip"
-              data-reveal-delay={String(index + 1)}
-            >
-              <span>0{index + 1}</span>
-              <h3>{service.title}</h3>
-              <p>{service.desc}</p>
-            </article>
-          ))}
+          {brand.services.map((service, index) => {
+            const iconSrc =
+              service.iconUrl ||
+              unitAssets.serviceIcons[index % unitAssets.serviceIcons.length];
+            return (
+              <article
+                key={service.title}
+                className="brand-services__card"
+                data-reveal="flip"
+                data-reveal-delay={String(index + 1)}
+              >
+                <div className="brand-services__card-top">
+                  <span>0{index + 1}</span>
+                  {iconSrc && (
+                    <img
+                      className="brand-services__icon"
+                      src={iconSrc}
+                      alt=""
+                      width={48}
+                      height={48}
+                      aria-hidden="true"
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+                <h3>{service.title}</h3>
+                <p>{service.desc}</p>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -293,7 +205,7 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
           <div className="brand-showcase__head">
             <div>
               <p className="eyebrow">
-                {brand.id === 'works'
+                {unitKey === 'works'
                   ? `PORTOFOLIO / ${brand.name.toUpperCase()}`
                   : `KATALOG / ${brand.name.toUpperCase()}`}
               </p>
@@ -322,18 +234,12 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
                 data-reveal-delay={String((idx % 3) + 1)}
               >
                 <div className="brand-showcase__media">
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <div className="brand-showcase__placeholder" aria-hidden="true">
-                      <span>{brand.name}</span>
-                    </div>
-                  )}
+                  <img
+                    src={item.imageUrl || unitAssets.banner}
+                    alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <div className="brand-showcase__badges">
                     {item.category && (
                       <span className="brand-showcase__cat">{item.category}</span>
@@ -381,16 +287,30 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
         </section>
       )}
 
+      {unitFaqs.length > 0 && (
+        <section id="faq" className="brand-faq shell" data-reveal="fade">
+          <div className="brand-faq__head">
+            <p className="eyebrow">TANYA JAWAB / {brand.name.toUpperCase()}</p>
+            <h2 data-reveal="mask">Pertanyaan yang sering diajukan</h2>
+          </div>
+
+          <div className="brand-faq__list">
+            {unitFaqs.map((item) => (
+              <details key={item.question} className="brand-faq__item">
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
       <PaperWave
         fillMid="rgba(225, 221, 212, 0.45)"
         fillFront="var(--brand-layer, var(--surface-layer))"
       />
 
-      <ContactSection
-        brandId={brand.id}
-        brandName={brand.name}
-        dioramaTheme={dioramaTheme}
-      />
+      <ContactSection brandId={brand.id} brandName={brand.name} />
     </main>
   );
 }

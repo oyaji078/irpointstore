@@ -1,7 +1,7 @@
 # IRPoint Store — Ekosistem Digital
 
-> Ekosistem digital Indonesia yang menaungi tiga unit usaha: IRPoint Store (perangkat kerja), Sikuota (kuota internet & QRIS), dan IRPoint Works (website & otomasi bisnis).
-> Pembaruan terakhir: 2026-12-30
+> Ekosistem digital Indonesia yang menaungi empat unit usaha: IRPoint Store (perangkat kerja), Sikuota (kuota internet & QRIS), IRPoint Works (website & otomasi bisnis), dan IRPoint APP (aplikasi mobile & web app).
+> Pembaruan terakhir: 2026-12-31
 
 ## Identitas Entitas
 - **Nama Resmi**: IRPoint Store (IRPoint)
@@ -18,11 +18,15 @@
 3. **IRPoint Works** (`https://irpointstore.com/works`)
    - Status: Part of IRPoint Store.
    - Fokus: Studio teknologi untuk pembuatan website, sistem internal, bot, integrasi API, dan otomasi bisnis.
+4. **IRPoint APP** (`https://irpointstore.com/app`)
+   - Status: Part of IRPoint Store.
+   - Fokus: Pengembangan aplikasi mobile, web app interaktif, dan perangkat lunak siap pakai dengan sinkronisasi cloud.
 
 ## Peta Navigasi Publik
 - [Beranda](https://irpointstore.com/)
 - [IRPoint Store](https://irpointstore.com/store)
 - [Sikuota](https://irpointstore.com/sikuota)
 - [IRPoint Works](https://irpointstore.com/works)
+- [IRPoint APP](https://irpointstore.com/app)
 - [Peta Situs](https://irpointstore.com/peta-situs)
 - [XML Sitemap](https://irpointstore.com/sitemap.xml)

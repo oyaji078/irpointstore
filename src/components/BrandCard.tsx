@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useContact } from '../context/ContactContext';
-import type { Brand } from '../data/brands';
+import { getUnitAssets, resolveUnitKey, type Brand } from '../data/brands';
 
 interface BrandCardProps {
   brand: Brand;
@@ -8,24 +7,20 @@ interface BrandCardProps {
 }
 
 export function BrandCard({ brand, index }: BrandCardProps) {
-  const { siteConfig } = useContact();
-  const { media } = siteConfig;
-  const variant =
-    brand.id === 'store' || brand.id === 'sikuota' || brand.id === 'works'
-      ? brand.id
-      : 'store';
+  const unitKey = resolveUnitKey(brand, index);
+  const unitAssets = getUnitAssets(unitKey);
 
   return (
     <Link
       to={brand.path}
-      className={`brand-card brand-card--${variant}`}
+      className={`brand-card brand-card--${unitKey}`}
       data-reveal="zoom-in"
-      data-reveal-delay={String((index % 3) + 1)}
+      data-reveal-delay={String((index % 4) + 1)}
     >
       <div className="brand-card__stage">
         <img
           className="brand-card__stage-bg"
-          src="/assets/papercut/card-mountains.webp"
+          src={unitAssets.banner}
           alt=""
           width={640}
           height={360}
@@ -33,69 +28,36 @@ export function BrandCard({ brand, index }: BrandCardProps) {
           loading="lazy"
         />
 
-        {brand.imageUrl ? (
-          <img
-            className="brand-card__stage-mascot"
-            src={brand.imageUrl}
-            alt={brand.name}
-            loading="lazy"
-          />
-        ) : brand.id === 'store' ? (
-          <img
-            className="brand-card__stage-mascot"
-            src={media.storeImageUrl}
-            alt=""
-            width={600}
-            height={900}
-            loading="lazy"
-          />
-        ) : brand.id === 'sikuota' ? (
-          <>
-            <img
-              className="brand-card__stage-logo brand-card__stage-logo--light"
-              src={media.sikuotaLogoLightUrl}
-              alt=""
-              width={210}
-              height={60}
-              loading="lazy"
-            />
-            <img
-              className="brand-card__stage-logo brand-card__stage-logo--dark"
-              src={media.sikuotaLogoDarkUrl}
-              alt=""
-              width={210}
-              height={60}
-              loading="lazy"
-            />
-          </>
-        ) : brand.id === 'works' ? (
-          <div className="brand-card__stage-works" aria-hidden="true">
-            <div className="brand-card__stage-works-top">
-              <span>IRPOINT_WORKS.EXE</span>
-              <span>● ● ●</span>
-            </div>
-            <div>
-              <div>&gt; web &amp; sistem</div>
-              <div>&gt; otomasi bisnis</div>
-            </div>
-          </div>
-        ) : (
-          <img
-            className="brand-card__stage-mascot"
-            src={media.mascotUrl}
-            alt=""
-            loading="lazy"
-          />
-        )}
+        <img
+          className="brand-card__emblem"
+          src={unitAssets.emblem}
+          alt=""
+          width={40}
+          height={40}
+          aria-hidden="true"
+          loading="lazy"
+        />
+
+        <img
+          className="brand-card__stage-mascot"
+          src={brand.imageUrl || unitAssets.mascot}
+          alt={brand.name}
+          width={600}
+          height={900}
+          loading="lazy"
+        />
       </div>
 
       <div className="brand-card__body">
         <p className="brand-card__kicker">{brand.category}</p>
         <h3 className="brand-card__title">{brand.name}</h3>
         <p className="brand-card__desc">{brand.intro}</p>
-        <span className="brand-card__link">
-          Lihat {brand.name} <span aria-hidden="true">→</span>
-        </span>
+        <div className="brand-card__foot">
+          <span>Lihat halaman {brand.name}</span>
+          <span className="brand-card__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </div>
       </div>
     </Link>
   );
