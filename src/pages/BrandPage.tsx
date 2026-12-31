@@ -193,12 +193,19 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
                 alt=""
                 decoding="async"
               />
-              <img
-                className="papercut-diorama__strip-bottom"
-                src="/assets/papercut/themes/mesir/12_bukit_pasir_gurun_16x9.png"
-                alt=""
-                decoding="async"
-              />
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--mist"
+                style={{ zIndex: 8 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
+                />
+                <img
+                  src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
+                  alt=""
+                />
+              </picture>
             </>
           )}
 
@@ -210,12 +217,19 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
                 alt=""
                 decoding="async"
               />
-              <img
-                className="papercut-diorama__strip-bottom"
-                src="/assets/papercut/themes/yunani/11_ombak_laut_aegea_16x9.png"
-                alt=""
-                decoding="async"
-              />
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--mist"
+                style={{ zIndex: 8 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/07_kabut_depan_bawah.webp"
+                />
+                <img
+                  src="/assets/papercut/desktop/07_kabut_depan_bawah.webp"
+                  alt=""
+                />
+              </picture>
             </>
           )}
 
