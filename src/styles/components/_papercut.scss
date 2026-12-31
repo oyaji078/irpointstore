@@ -197,16 +197,23 @@
   // Theme-specific 3D paper-cut props for business unit dioramas (Brazil, Mesir, Yunani)
   &__strip-bottom {
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
     width: 100%;
-    height: 100%;
+    height: 32%;
     object-fit: cover;
     object-position: bottom center;
     pointer-events: none;
     user-select: none;
-    z-index: 6;
-    filter: drop-shadow(0 -10px 20px rgba(17, 33, 29, 0.18));
+    z-index: 5;
+    filter: drop-shadow(0 -10px 20px rgba(17, 33, 29, 0.16));
     animation: diorama-enter-fade 0.7s ease-out both;
+
+    @include mq($bp-mobile) {
+      height: 26%;
+    }
   }
 
   &__prop {
@@ -243,50 +250,50 @@
 
     // Mesir (IRPoint Works)
     &--pyramid {
-      z-index: 4;
-      bottom: 10%;
+      z-index: 6;
+      bottom: 16%;
       right: 6%;
       width: min(44vw, 560px);
     }
 
     &--obelisk {
-      z-index: 5;
-      bottom: 12%;
+      z-index: 6;
+      bottom: 16%;
       left: 7%;
       width: min(14vw, 175px);
     }
 
     &--sphinx {
-      z-index: 7;
-      bottom: 4%;
+      z-index: 8;
+      bottom: 6%;
       left: 16%;
       width: min(24vw, 300px);
     }
 
-    // Yunani (4th unit / IRPoint APP)
+    // Yunani (4th unit / IRPoint APP) — buildings clearly above Aegean waves
     &--parthenon {
-      z-index: 4;
-      bottom: 13%;
+      z-index: 6;
+      bottom: 19%;
       left: 8%;
       width: min(36vw, 440px);
     }
 
     &--santorini {
-      z-index: 5;
-      bottom: 12%;
+      z-index: 7;
+      bottom: 17%;
       right: 8%;
       width: min(34vw, 420px);
     }
 
     &--pillar-left {
-      z-index: 7;
+      z-index: 8;
       bottom: 0;
       left: 1%;
       width: min(13vw, 165px);
     }
 
     &--pillar-right {
-      z-index: 7;
+      z-index: 8;
       bottom: 0;
       right: 1%;
       width: min(13vw, 165px);
@@ -306,7 +313,7 @@
       }
 
       &--pyramid {
-        bottom: 24%;
+        bottom: 25%;
         right: -6%;
         width: 78vw;
       }
@@ -324,13 +331,13 @@
       }
 
       &--parthenon {
-        bottom: 24%;
+        bottom: 25%;
         left: -4%;
         width: 66vw;
       }
 
       &--santorini {
-        bottom: 22%;
+        bottom: 23%;
         right: -4%;
         width: 62vw;
       }
@@ -339,6 +346,99 @@
       &--pillar-right {
         width: 22vw;
       }
+    }
+  }
+
+  // Distinct sun & bird personalities per business unit theme
+  &--jepang {
+    background: linear-gradient(180deg, #eff2ef 0%, #dde6e1 100%);
+
+    .papercut-diorama__layer--sun {
+      transform: scale(1.18) translate3d(-8%, -4%, 0);
+      filter: hue-rotate(28deg) saturate(1.15) brightness(1.06)
+        drop-shadow(0 18px 32px rgba(217, 119, 6, 0.24));
+    }
+
+    .papercut-diorama__bird--1 {
+      top: 12%;
+      left: 62%;
+    }
+
+    .papercut-diorama__bird--3 {
+      top: 18%;
+      left: 70%;
+    }
+  }
+
+  &--brazil {
+    background: linear-gradient(180deg, #f3f5ec 0%, #e1ebd8 100%);
+
+    .papercut-diorama__layer--sun {
+      transform: scale(1.22) translate3d(8%, -5%, 0);
+      filter: hue-rotate(14deg) saturate(1.25) brightness(1.08)
+        drop-shadow(0 18px 32px rgba(234, 88, 12, 0.24));
+    }
+
+    .papercut-diorama__bird--1 {
+      top: 11%;
+      left: 26%;
+    }
+
+    .papercut-diorama__bird--2 {
+      top: 17%;
+      left: 68%;
+    }
+
+    .papercut-diorama__bird--4 {
+      top: 23%;
+      left: 34%;
+    }
+  }
+
+  &--mesir {
+    background: linear-gradient(180deg, #f5efe6 0%, #e6d7c4 100%);
+
+    .papercut-diorama__layer--sun {
+      transform: scale(1.36) translate3d(0, 3%, 0);
+      filter: hue-rotate(-10deg) saturate(1.28) brightness(0.96)
+        drop-shadow(0 18px 36px rgba(153, 27, 27, 0.28));
+    }
+
+    .papercut-diorama__bird--1 {
+      top: 10%;
+      left: 30%;
+      animation-duration: 28s;
+    }
+
+    .papercut-diorama__bird--3 {
+      top: 15%;
+      left: 64%;
+      animation-duration: 32s;
+    }
+  }
+
+  &--yunani {
+    background: linear-gradient(180deg, #eef4f7 0%, #dae6ee 100%);
+
+    .papercut-diorama__layer--sun {
+      transform: scale(1.2) translate3d(-5%, -5%, 0);
+      filter: hue-rotate(8deg) saturate(0.92) brightness(1.1)
+        drop-shadow(0 18px 30px rgba(225, 29, 72, 0.2));
+    }
+
+    .papercut-diorama__bird--2 {
+      top: 13%;
+      left: 32%;
+    }
+
+    .papercut-diorama__bird--3 {
+      top: 19%;
+      left: 66%;
+    }
+
+    .papercut-diorama__bird--4 {
+      top: 11%;
+      left: 56%;
     }
   }
 }

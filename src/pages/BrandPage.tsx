@@ -31,6 +31,13 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
       ? brand.id
       : 'store';
   const dioramaTheme = resolveDioramaTheme(brand, brandIndex >= 0 ? brandIndex : 0);
+  const birdsForTheme =
+    dioramaTheme === 'brazil'
+      ? ([1, 2, 4] as const)
+      : dioramaTheme === 'yunani'
+        ? ([2, 3, 4] as const)
+        : ([1, 3] as const);
+  const showClouds = dioramaTheme === 'brazil';
 
   const heroMascot =
     brand.imageUrl ||
@@ -56,7 +63,7 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
 
   return (
     <main className="brand-page" data-brand={themeVariant}>
-      <section className="papercut-diorama">
+      <section className={`papercut-diorama papercut-diorama--${dioramaTheme}`}>
         <div className="papercut-diorama__stage" aria-hidden="true">
           <picture
             className="papercut-diorama__layer papercut-diorama__layer--sun"
@@ -73,29 +80,33 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
             />
           </picture>
 
-          <picture
-            className="papercut-diorama__layer papercut-diorama__layer--clouds"
-            style={{ zIndex: 3 }}
-          >
-            <source
-              media="(max-width: 768px)"
-              srcSet="/assets/papercut/mobile/02_awan_langit.webp"
-            />
-            <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
-          </picture>
+          {showClouds && (
+            <>
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--clouds"
+                style={{ zIndex: 3 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/02_awan_langit.webp"
+                />
+                <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
+              </picture>
 
-          <picture
-            className="papercut-diorama__layer papercut-diorama__layer--clouds-b"
-            style={{ zIndex: 3 }}
-          >
-            <source
-              media="(max-width: 768px)"
-              srcSet="/assets/papercut/mobile/02_awan_langit.webp"
-            />
-            <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
-          </picture>
+              <picture
+                className="papercut-diorama__layer papercut-diorama__layer--clouds-b"
+                style={{ zIndex: 3 }}
+              >
+                <source
+                  media="(max-width: 768px)"
+                  srcSet="/assets/papercut/mobile/02_awan_langit.webp"
+                />
+                <img src="/assets/papercut/desktop/02_awan_langit.webp" alt="" />
+              </picture>
+            </>
+          )}
 
-          {BIRDS.map((num) => (
+          {birdsForTheme.map((num) => (
             <img
               key={num}
               className={`papercut-diorama__bird papercut-diorama__bird--${num}`}
@@ -113,26 +124,36 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
               >
                 <source
                   media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/04_pegunungan_putih_pagoda.webp"
+                  srcSet={
+                    brand.id === 'store'
+                      ? '/assets/papercut/mobile/04b_pegunungan_biru_kabut.webp'
+                      : '/assets/papercut/mobile/04_pegunungan_putih_pagoda.webp'
+                  }
                 />
                 <img
-                  src="/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp"
+                  src={
+                    brand.id === 'store'
+                      ? '/assets/papercut/desktop/04b_pegunungan_biru_kabut.webp'
+                      : '/assets/papercut/desktop/04_pegunungan_putih_pagoda.webp'
+                  }
                   alt=""
                 />
               </picture>
-              <picture
-                className="papercut-diorama__layer papercut-diorama__layer--bridge"
-                style={{ zIndex: 6 }}
-              >
-                <source
-                  media="(max-width: 768px)"
-                  srcSet="/assets/papercut/mobile/05_jembatan_lengkung_putih.webp"
-                />
-                <img
-                  src="/assets/papercut/desktop/05_jembatan_lengkung_putih.webp"
-                  alt=""
-                />
-              </picture>
+              {brand.id !== 'store' && (
+                <picture
+                  className="papercut-diorama__layer papercut-diorama__layer--bridge"
+                  style={{ zIndex: 6 }}
+                >
+                  <source
+                    media="(max-width: 768px)"
+                    srcSet="/assets/papercut/mobile/05_jembatan_lengkung_putih.webp"
+                  />
+                  <img
+                    src="/assets/papercut/desktop/05_jembatan_lengkung_putih.webp"
+                    alt=""
+                  />
+                </picture>
+              )}
               <picture
                 className="papercut-diorama__layer papercut-diorama__layer--trees"
                 style={{ zIndex: 7 }}
