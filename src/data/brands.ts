@@ -186,6 +186,16 @@ export const brands: Brand[] = [
         imageUrl: '/assets/units/irpoint_store/06_prop_ssd_ram.webp',
         tags: ['Konsultasi Gratis', 'Optimalisasi', 'Cepat'],
       },
+      {
+        id: 'store-qc-scanner',
+        title: 'Pengecekan Menyeluruh & Garansi Toko',
+        category: 'Quality Control',
+        priceOrBadge: 'Teruji',
+        description:
+          'Setiap unit dicatat nomor serinya, diuji baterai dan portnya, serta siap dikirim aman dengan paket rapi.',
+        imageUrl: '/assets/units/irpoint_store/07_prop_barcode_scanner.webp',
+        tags: ['QC Ketat', 'Packing Aman', 'Garansi'],
+      },
     ],
     faqs: [
       {
@@ -266,6 +276,16 @@ export const brands: Brand[] = [
           'Cukup kirim kebutuhan paket Anda melalui WhatsApp atau Telegram, pesanan langsung diproses.',
         imageUrl: '/assets/units/sikuota/06_prop_router_wifi_5g.webp',
         tags: ['WhatsApp', 'Telegram', 'Tanpa Ribet'],
+      },
+      {
+        id: 'sikuota-sinyal-5g',
+        title: 'Jaringan Stabil & Kuota Harian Cepat',
+        category: 'Koneksi 5G',
+        priceOrBadge: 'Prioritas',
+        description:
+          'Paket internet dengan kestabilan sinyal untuk kerja remote, meeting online, dan streaming.',
+        imageUrl: '/assets/units/sikuota/07_prop_menara_sinyal_5g.webp',
+        tags: ['Sinyal Stabil', 'Harian / Bulanan'],
       },
     ],
     faqs: [
@@ -349,6 +369,16 @@ export const brands: Brand[] = [
         imageUrl: '/assets/units/irpoint_works/05_prop_rak_server_mini.webp',
         tags: ['TypeScript', 'REST API', 'Auth'],
       },
+      {
+        id: 'works-bot-automation',
+        title: 'Bot Layanan Pelanggan & Notifikasi Otomatis',
+        category: 'Bot & Integrasi',
+        priceOrBadge: 'Otomatis',
+        description:
+          'Bot chat untuk respon cepat, pemantauan pesanan, dan sinkronisasi laporan langsung ke admin.',
+        imageUrl: '/assets/units/irpoint_works/06_prop_bot_chat_otomasi.webp',
+        tags: ['WhatsApp', 'Telegram', 'Real-Time'],
+      },
     ],
     faqs: [
       {
@@ -429,6 +459,16 @@ export const brands: Brand[] = [
           'Pendampingan rilis, pembaruan fitur berkala, dan optimasi performa aplikasi jangka panjang.',
         imageUrl: '/assets/units/irpoint_app/05_prop_verified_rating.webp',
         tags: ['Verified', 'Update Berkala', 'Aman'],
+      },
+      {
+        id: 'app-cloud-sync',
+        title: 'Sinkronisasi Cloud & Akses Multi-Perangkat',
+        category: 'Cloud Sync',
+        priceOrBadge: 'Terhubung',
+        description:
+          'Data aplikasi tersimpan aman dan tersinkron otomatis antara smartphone Android dan web desktop.',
+        imageUrl: '/assets/units/irpoint_app/04_prop_cloud_sync_download.webp',
+        tags: ['Cloud Backup', 'Cepat', 'Multi-Device'],
       },
     ],
     faqs: [

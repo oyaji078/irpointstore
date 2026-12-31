@@ -1,26 +1,26 @@
 @use '../abstracts/tokens' as *;
 @use '../abstracts/mixins' as *;
 
-// Centered segmented paper-cut wizard in navbar (harmonized with muted poster white)
+// Refined segmented paper-cut unit switcher in navbar
 .wizard-nav {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   padding: 5px;
-  border-radius: $radius-pill;
-  background: rgba(245, 243, 238, 0.85);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(17, 33, 29, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(17, 33, 29, 0.12);
   box-shadow:
-    0 3px 0 -1px rgba(209, 204, 194, 0.8),
-    0 6px 16px rgba(17, 33, 29, 0.08);
+    0 4px 0 -2px rgba(215, 210, 200, 0.85),
+    0 10px 24px -6px rgba(17, 33, 29, 0.12);
 
   &__item {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
-    border-radius: $radius-pill;
+    padding: 7px 13px;
+    border-radius: 11px;
     border: 1px solid transparent;
     font-family: $font-display;
     font-size: 12px;
@@ -28,20 +28,20 @@
     color: var(--text-secondary);
     white-space: nowrap;
     transition:
-      background-color 0.25s ease,
-      color 0.25s ease,
-      border-color 0.25s ease,
-      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.25s ease;
+      background-color 0.22s ease,
+      color 0.22s ease,
+      border-color 0.22s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s ease;
 
     &:hover:not(.wizard-nav__item--active) {
       color: var(--wizard-brand-color, var(--text-primary));
-      background: rgba(255, 255, 255, 0.92);
-      border-color: rgba(17, 33, 29, 0.12);
+      background: rgba(236, 233, 226, 0.72);
+      border-color: rgba(17, 33, 29, 0.1);
       transform: translateY(-1px);
 
-      .wizard-nav__dot {
-        transform: scale(1.25);
+      .wizard-nav__emblem {
+        transform: scale(1.08);
       }
     }
 
@@ -52,7 +52,7 @@
     &--active {
       background: var(--wizard-brand-color, $pine-950);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(17, 33, 29, 0.16);
+      box-shadow: 0 6px 14px -4px rgba(17, 33, 29, 0.28);
       transform: translateY(-1px);
 
       &[data-wizard-brand='store'] {
@@ -77,46 +77,37 @@
     }
   }
 
-  &__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
+  &__emblem {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    object-fit: cover;
     flex-shrink: 0;
-    background: var(--wizard-brand-color, $pine-950);
-    transition: transform 0.25s ease;
-
-    [data-wizard-brand='store'] & {
-      background: $gold-400;
-    }
-
-    [data-wizard-brand='sikuota'] & {
-      background: $lime-400;
-    }
-
-    [data-wizard-brand='works'] & {
-      background: $amber-400;
-    }
-
-    [data-wizard-brand='app'] & {
-      background: #7dd3fc;
-    }
+    transition: transform 0.22s ease;
   }
 
   @include mq($bp-mobile) {
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 3px;
-    gap: 2px;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 14px;
 
     &::-webkit-scrollbar {
       display: none;
     }
 
     &__item {
-      padding: 6px 9px;
-      font-size: 10.5px;
-      gap: 4px;
+      padding: 6px 10px;
+      font-size: 11px;
+      gap: 6px;
+      border-radius: 10px;
+    }
+
+    &__emblem {
+      width: 16px;
+      height: 16px;
     }
   }
 }
